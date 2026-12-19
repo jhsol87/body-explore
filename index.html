@@ -66,6 +66,14 @@
   .suit{width:64px;height:64px;border-radius:50%;padding:0;min-width:64px;min-height:64px}
   .suit.sel{outline:5px solid #4a3b52}
   .flyin{position:absolute;font-size:70px;transition:all 1.4s ease-in}
+  .art{display:inline-block;vertical-align:middle}
+  .choice .art,.organ .art{display:block;margin:0 auto 4px}
+  .avatar .face.photo{border-radius:0;border:0;background:none;box-shadow:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+  .avatar.happy{animation:hop .5s 3}.avatar.wow{animation:shake .5s 2}
+  @keyframes hop{50%{transform:translateY(-22px) rotate(-5deg)}}
+  .profs{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+  .prof{background:#fff;color:#4a3b52;min-width:130px;padding:10px;font-size:18px}
+  .prof.cur{outline:5px solid #ff8fa3}
 </style>
 </head>
 <body>
@@ -131,15 +139,19 @@ const CONTENT = {
 /* =========================================================
    2. 저장소 (10.1 로컬 저장 / 11.3 손상 시 초기화)
    ========================================================= */
-const KEY='bodyExplorer.v1';
+const PK='bodyExplorer.profiles',KEY0='bodyExplorer.v1';
+let P=(()=>{ try{ const d=JSON.parse(localStorage.getItem(PK)); if(d&&d.list&&d.list.length) return d; }catch(e){} return {list:['p1'],cur:'p1'}; })();
+const keyOf=id=>id==='p1'?KEY0:KEY0+'.'+id;
 const defaultState=()=>({character:null,progress:null,completed:[],dex:[],seenIntro:false,sound:true});
 function load(){
-  try{ const d=JSON.parse(localStorage.getItem(KEY)); if(d&&typeof d==='object') return Object.assign(defaultState(),d); }
+  try{ const d=JSON.parse(localStorage.getItem(keyOf(P.cur))); if(d&&typeof d==='object') return Object.assign(defaultState(),d); }
   catch(e){ console.warn('저장 데이터 손상 → 초기화'); }
   return defaultState();
 }
 let S=load();
-function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){ console.warn('저장 실패',e); } }
+function save(){ try{ localStorage.setItem(keyOf(P.cur),JSON.stringify(S)); localStorage.setItem(PK,JSON.stringify(P)); }catch(e){ console.warn('저장 실패',e); } }
+function switchProfile(id){ P.cur=id; S=load(); save(); goMain(); }
+function newProfile(){ const id='p'+Date.now().toString(36); P.list.push(id); P.cur=id; S=defaultState(); save(); goCreate(); }
 
 /* =========================================================
    3. 사운드 (9.3 — 소리 없이도 진행 가능, 자막 항상 표시)
@@ -164,12 +176,45 @@ function sfx(f=600,d=.15){
 /* =========================================================
    4. 캐릭터 (4장 — 얼굴/몸 분리 에셋)
    ========================================================= */
+const ST='<path d="M22 8C8 10 6 34 14 44 24 58 48 56 54 44 58 34 50 28 42 32 34 36 30 26 34 10Z" fill="#ff9aa8"/>';
+const tube=(d,c)=>`<path d="${d}" fill="none" stroke-width="12" stroke="#5b4466"/><path d="${d}" fill="none" stroke-width="6" stroke="${c}"/>`;
+const FC='<circle cx="32" cy="32" r="26" fill="#ffe08a"/>',EY='<circle cx="23" cy="27" r="2.5" fill="#5b4466"/><circle cx="41" cy="27" r="2.5" fill="#5b4466"/>';
+const QM='<path d="M24 26Q24 16 32 16T40 26Q40 32 32 34V38" fill="none"/><circle cx="32" cy="46" r="1.5" fill="#5b4466"/>';
+const ART={
+'🫃':ST,'☝️':ST,
+'✌️':`<g transform="translate(-4 4) scale(.62)">${ST}</g><g transform="translate(30 20) scale(.62)">${ST}</g>`,
+'🤔':'<circle cx="32" cy="32" r="24" fill="#ffe08a"/>'+QM,'❔':'<circle cx="32" cy="32" r="24" fill="#e8dcd0"/>'+QM,
+'🍚':'<path d="M8 32H56Q56 56 32 56T8 32Z" fill="#8fd3ff"/><path d="M12 32Q14 12 32 12T52 32Z" fill="#fff"/>',
+'🍖':'<path d="M26 36L12 50" fill="none"/><ellipse cx="38" cy="26" rx="18" ry="15" fill="#e58a6b"/><circle cx="9" cy="48" r="5" fill="#fff"/><circle cx="14" cy="54" r="5" fill="#fff"/>',
+'🍎':'<path d="M32 18C20 10 6 20 10 38 14 54 26 58 32 54 38 58 50 54 54 38 58 20 44 10 32 18Z" fill="#ff6b6b"/><path d="M32 18Q32 10 36 6" fill="none"/><path d="M36 14Q46 6 52 12 44 20 36 14Z" fill="#7ed99b"/>',
+'🍦':'<path d="M18 30L32 60 46 30Z" fill="#f2c27a"/><circle cx="32" cy="22" r="15" fill="#ffc0d9"/><circle cx="32" cy="7" r="3" fill="#ff6b6b"/>',
+'🍰':'<rect x="6" y="30" width="52" height="24" rx="5" fill="#ffe3c2"/><path d="M6 34Q6 24 16 24H48Q58 24 58 34Q50 40 44 34 38 40 32 34 26 40 20 34 14 40 6 34Z" fill="#ffc0d9"/><circle cx="32" cy="18" r="5" fill="#ff6b6b"/>',
+'🫁':'<path d="M32 8V30" fill="none"/><path d="M28 18C10 20 6 44 10 54 20 58 28 50 28 40Z" fill="#ffa8b8"/><path d="M36 18C54 20 58 44 54 54 44 58 36 50 36 40Z" fill="#ffa8b8"/>',
+'🥣':'<path d="M6 30H58Q58 56 32 56T6 30Z" fill="#ffd08a"/><path d="M10 30Q20 20 32 26 44 20 54 30Z" fill="#fff3d6"/>',
+'🧊':'<rect x="10" y="12" width="44" height="44" rx="10" fill="#cfefff"/><path d="M18 22L26 20" fill="none" stroke="#fff"/>',
+'👄':'<path d="M6 30Q20 12 32 24 44 12 58 30 44 54 32 54T6 30Z" fill="#e86a7f"/><path d="M8 30Q32 38 56 30" fill="none"/>',
+'🌀':tube('M14 18H50Q56 18 56 26T50 34H16Q8 34 8 42T16 50H48','#ffd08a'),
+'🔁':tube('M12 52V14H52V48H24V28H40','#c9a27a'),
+'❤️':'<path d="M32 56C6 38 6 12 22 12 28 12 32 18 32 20 32 18 36 12 42 12 58 12 58 38 32 56Z" fill="#ff6b81"/>',
+'🧠':'<path d="M32 10C24 4 10 8 10 22 4 28 8 40 16 42 18 54 30 56 32 50 34 56 46 54 48 42 56 40 60 28 54 22 54 8 40 4 32 10Z" fill="#ffb6d0"/><path d="M32 12V50" fill="none"/>',
+'🦴':'<g transform="rotate(-40 32 32)"><circle cx="12" cy="25" r="7" fill="#fff7ee"/><circle cx="12" cy="39" r="7" fill="#fff7ee"/><circle cx="52" cy="25" r="7" fill="#fff7ee"/><circle cx="52" cy="39" r="7" fill="#fff7ee"/><rect x="12" y="26" width="40" height="12" fill="#fff7ee" stroke="none"/></g>',
+'🔒':'<rect x="12" y="28" width="40" height="28" rx="8" fill="#c9bfd0"/><path d="M20 28V20Q20 8 32 8T44 20V28" fill="none"/>',
+'🙂':FC+EY+'<path d="M22 38Q32 46 42 38" fill="none"/>',
+'😋':FC+EY+'<path d="M20 36Q32 52 44 36Z" fill="#ff8fa3"/>',
+'😌':FC+'<path d="M19 27Q23 31 27 27M37 27Q41 31 45 27M22 40Q32 46 42 40" fill="none"/>',
+'😣':'<circle cx="32" cy="32" r="26" fill="#ffb894"/><path d="M18 24L28 30M46 24L36 30M22 44Q32 36 42 44" fill="none"/>',
+'🛸':'<ellipse cx="32" cy="40" rx="28" ry="12" fill="#8fd3ff"/><path d="M18 36Q18 14 32 14T46 36Z" fill="#fff"/><circle cx="32" cy="42" r="3" fill="#ffcc4d"/>',
+'🎈':'<path d="M32 6C14 6 12 34 32 46 52 34 50 6 32 6Z" fill="#ff8fa3"/><path d="M32 46L28 58" fill="none"/>'};
+const wrap=e=>`<g stroke="#5b4466" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${ART[e]}</g>`;
+const art=(e,s=48)=>ART[e]?`<svg class="art" width="${s}" height="${s}" viewBox="0 0 64 64">${wrap(e)}</svg>`:e;
+function sv(e,w){ const n=svgEl('svg',{width:w,height:w,viewBox:'0 0 64 64'}); n.innerHTML=wrap(e); return n; }
+function react(m){ const a=document.querySelector('.talk .avatar'); if(!a) return; a.classList.remove('bounce','happy','wow'); void a.offsetWidth; a.classList.add(m); }
 const app=document.getElementById('app');
 function avatar(h=160,bounce=true){
   const c=S.character||{emoji:'🙂',suit:CONTENT.suits[0]};
-  const face=c.face?`<img class="face" src="${c.face}" alt="내 캐릭터">`:`<div class="face">${c.emoji||'🙂'}</div>`;
+  const face=c.face?`<img class="face photo" src="${c.face}" alt="내 캐릭터">`:`<div class="face">${c.emoji||'🙂'}</div>`;
   return `<div class="avatar ${bounce?'bounce':''}" style="--h:${h}px">${face}
-  <svg class="body" viewBox="0 0 100 100">
+  <svg class="body" viewBox="0 0 100 100" style="overflow:visible"><rect x="42" y="-4" width="16" height="16" rx="6" fill="#f2c6a0"/>
     <rect x="42" y="68" width="7" height="30" rx="3.5" fill="#5b6c8f"/><rect x="52" y="68" width="7" height="30" rx="3.5" fill="#5b6c8f"/>
     <rect x="16" y="14" width="10" height="38" rx="5" fill="${c.suit}" transform="rotate(18 21 14)"/>
     <rect x="74" y="14" width="10" height="38" rx="5" fill="${c.suit}" transform="rotate(-18 79 14)"/>
@@ -181,23 +226,37 @@ function avatar(h=160,bounce=true){
 /* 사진 → 2D 만화 캐릭터 변환
    ※ 현재는 브라우저 안에서만 처리(서버 전송 없음). 
      실제 AI 이미지 생성 서비스로 교체 시 이 함수만 바꾸면 됩니다. */
+const AI_ENDPOINT='';   // 외부 AI 변환 서비스 주소(투명 PNG 반환). 비어 있으면 기기 안에서만 처리
+async function aiStylize(file){ const fd=new FormData(); fd.append('image',file); const r=await fetch(AI_ENDPOINT,{method:'POST',body:fd}); if(!r.ok) return null;
+  const b=await r.blob(); return new Promise(ok=>{ const fr=new FileReader(); fr.onload=()=>ok(fr.result); fr.readAsDataURL(b); }); }
 async function generateCharacter(file){
+  if(AI_ENDPOINT && confirm('보호자 확인: 사진을 AI 서비스로 보내 캐릭터를 만들까요? 아니면 이 기기 안에서만 변환해요.')){
+    try{ const r=await aiStylize(file); if(r) return r; }catch(e){} }
   const url=URL.createObjectURL(file);
   try{
     const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url;});
-    const s=256,cv=document.createElement('canvas');cv.width=cv.height=s;
-    const ctx=cv.getContext('2d');
+    const s=256,cv=document.createElement('canvas');cv.width=cv.height=s;const ctx=cv.getContext('2d');
     const m=Math.min(img.width,img.height);
-    ctx.filter='saturate(1.5) contrast(1.15) brightness(1.08) blur(1px)';
-    ctx.drawImage(img,(img.width-m)/2,(img.height-m)/2*0.6,m,m,0,0,s,s);
-    ctx.filter='none';
-    const d=ctx.getImageData(0,0,s,s),p=d.data,step=42;          // 색 단순화(포스터화) → 만화 느낌
-    for(let i=0;i<p.length;i+=4){ for(let k=0;k<3;k++) p[i+k]=Math.min(255,Math.round(p[i+k]/step)*step+12); }
+    ctx.filter='saturate(1.4) contrast(1.1) brightness(1.05)';
+    ctx.drawImage(img,(img.width-m)/2,(img.height-m)*.25,m,m,0,0,s,s); ctx.filter='none';
+    const d=ctx.getImageData(0,0,s,s),p=d.data; let r=0,g=0,b=0,n=0;
+    for(let i=0;i<s;i++) for(const [x,y] of [[i,0],[i,s-1],[0,i],[s-1,i]]){ const k=(y*s+x)*4; r+=p[k];g+=p[k+1];b+=p[k+2];n++; }
+    r/=n;g/=n;b/=n;
+    const bg=new Uint8Array(s*s),st=[],push=(x,y)=>{ if(x<0||y<0||x>=s||y>=s) return; const i=y*s+x,k=i*4;
+      if(bg[i]||Math.hypot(p[k]-r,p[k+1]-g,p[k+2]-b)>62) return; bg[i]=1; st.push(i); };
+    for(let i=0;i<s;i++){ push(i,0);push(i,s-1);push(0,i);push(s-1,i); }
+    while(st.length){ const i=st.pop(),x=i%s,y=(i/s)|0; push(x+1,y);push(x-1,y);push(x,y+1);push(x,y-1); }
+    const useBg=bg.reduce((a,v)=>a+v,0)<s*s*.7, step=36;                 // 배경 제거 + 머리 모양(타원) 안전 마스크
+    for(let y=0;y<s;y++) for(let x=0;x<s;x++){ const i=y*s+x,k=i*4,dx=(x-s/2)/(s*.46),dy=(y-s/2)/(s*.5);
+      let a=Math.max(0,Math.min(1,(1-dx*dx-dy*dy)*6)); if(useBg&&bg[i]) a=0; p[k+3]=Math.round(a*255);
+      for(let c=0;c<3;c++) p[k+c]=Math.min(255,Math.round(p[k+c]/step)*step+10); }
     ctx.putImageData(d,0,0);
-    ctx.globalCompositeOperation='destination-in';                 // 배경 제거(원형 마스크)
-    ctx.beginPath();ctx.arc(s/2,s/2,s/2-2,0,Math.PI*2);ctx.fill();
-    return cv.toDataURL('image/png');
-  } finally { URL.revokeObjectURL(url); }                          // 4.5 원본 사진은 보관하지 않음
+    const sil=document.createElement('canvas');sil.width=sil.height=s;const sc=sil.getContext('2d');
+    sc.drawImage(cv,0,0);sc.globalCompositeOperation='source-in';sc.fillStyle='#fff';sc.fillRect(0,0,s,s);
+    const out=document.createElement('canvas');out.width=out.height=s;const o=out.getContext('2d');
+    for(let a=0;a<12;a++) o.drawImage(sil,Math.cos(a*Math.PI/6)*5,Math.sin(a*Math.PI/6)*5);   // 스티커 느낌 외곽선
+    o.drawImage(cv,0,0); return out.toDataURL('image/png');
+  } finally { URL.revokeObjectURL(url); }                          // 원본 사진은 보관하지 않음
 }
 
 /* =========================================================
@@ -209,13 +268,14 @@ function goMain(){
   const prog=S.progress?`<button class="btn-ok" onclick="resumeEpisode()">▶ 이어서 탐험하기</button>`:'';
   app.innerHTML=`<div class="screen">
     <div class="col">${avatar(220)}
-      <button class="btn-ghost" onclick="goCreate()">🎨 캐릭터 바꾸기</button></div>
+      <button class="btn-ghost" onclick="goCreate()">🎨 캐릭터 바꾸기</button>
+      <button class="btn-ghost" onclick="goProfiles()">👫 친구 바꾸기</button></div>
     <div class="col">
       <h1>내 몸속 탐험대</h1>${prog}
       <div class="organs">${CONTENT.organs.map(o=>{
         const done=S.completed.includes(o.episode);
         return `<div class="organ ${o.unlocked?(done?'':'open'):'locked'}" onclick="${o.unlocked?`startEpisode('${o.episode}')`:`say0('${o.name} 탐험은 곧 열려요!')`}">
-          <span class="ic">${o.unlocked?o.icon:'🔒'}</span>${o.name}${done?' ⭐':''}</div>`}).join('')}</div>
+          ${art(o.unlocked?o.icon:'🔒',52)}${o.name}${done?' ⭐':''}</div>`}).join('')}</div>
       <div class="row">
         <button class="btn-sub" onclick="goDex()">📖 탐험 도감</button>
         <button class="btn-ghost" onclick="toggleSound()">${S.sound?'🔊':'🔇'}</button>
@@ -225,7 +285,7 @@ function goMain(){
 }
 function say0(t){ speak(t); sfx(300); }
 function toggleSound(){ S.sound=!S.sound; save(); goMain(); }
-function resetAll(){ if(confirm('보호자 확인: 모든 기록과 캐릭터를 지울까요?')){ localStorage.removeItem(KEY); S=defaultState(); goMain(); } }
+function resetAll(){ if(confirm('보호자 확인: 이 친구의 기록과 캐릭터를 지울까요?')){ localStorage.removeItem(keyOf(P.cur)); if(P.list.length>1){ P.list=P.list.filter(x=>x!==P.cur); P.cur=P.list[0]; S=load(); save(); } else S=defaultState(); goMain(); } }
 
 /* =========================================================
    6. 화면: 캐릭터 만들기 (4.1~4.3)
@@ -265,6 +325,13 @@ function refreshDraft(){ document.getElementById('av').innerHTML=avatarDraft(); 
 function pickPreset(e){ draft.emoji=e; delete draft.face; refreshDraft(); sfx(500); }
 function pickSuit(c,el){ draft.suit=c; document.querySelectorAll('.suit').forEach(b=>b.classList.remove('sel')); el.classList.add('sel'); refreshDraft(); }
 function saveChar(){ S.character=draft; save(); sfx(900); goMain(); }
+function goProfiles(){
+  const cards=P.list.map(id=>{ const d=JSON.parse(localStorage.getItem(keyOf(id))||'null')||{}, o=S.character, me=id===P.cur;
+    const dn=(me?S.dex:(d.dex||[])).length, ch=me?S.character:d.character; S.character=ch; const av=avatar(120,false); S.character=o;
+    return `<button class="prof ${me?'cur':''}" onclick="switchProfile('${id}')">${av}<div>${dn?'📖 '+dn:'🌱'}</div></button>`; }).join('');
+  app.innerHTML=`<div class="screen"><div class="col"><h2>누가 탐험할까요?</h2><div class="profs">${cards}</div>
+    <div class="row"><button class="btn-main" onclick="newProfile()">➕ 새 친구</button><button class="btn-ghost" onclick="goMain()">🏠 처음으로</button></div></div></div>`;
+}
 
 /* =========================================================
    7. 화면: 도감 (8장)
@@ -273,13 +340,13 @@ function goDex(sel){
   const o=sel&&CONTENT.organs.find(x=>x.id===sel);
   app.innerHTML=`<div class="screen"><div class="col">
     <h2>📖 탐험 도감</h2>
-    ${o?`<div class="card dex-detail"><h2>${o.icon} ${o.name}</h2>
+    ${o?`<div class="card dex-detail"><h2>${art(o.icon,40)} ${o.name}</h2>
       <p>📍 <b>위치</b> ${o.location}</p><p>⚙️ <b>하는 일</b> ${o.func}</p>
       <p>💬 ${o.easy}</p><p>💡 ${o.fun}</p>
       <div class="row"><button class="btn-sub" onclick="startEpisode('${o.episode}')">🔁 다시 탐험</button>
       <button class="btn-ghost" onclick="speak(\`${o.easy}\`)">🔊 듣기</button></div></div>`:''}
     <div class="dex">${CONTENT.organs.map(x=>{const got=S.dex.includes(x.id);
-      return `<div class="organ ${got?'':'locked'}" onclick="${got?`goDex('${x.id}')`:''}"><span class="ic">${got?x.icon:'❔'}</span>${got?x.name:'???'}</div>`}).join('')}</div>
+      return `<div class="organ ${got?'':'locked'}" onclick="${got?`goDex('${x.id}')`:''}">${art(got?x.icon:'❔',52)}${got?x.name:'???'}</div>`}).join('')}</div>
     <button class="btn-ghost" onclick="goMain()">🏠 처음으로</button></div></div>`;
   if(o) speak(o.name+'. '+o.easy);
 }
@@ -324,7 +391,7 @@ function bodySVG(){
     <g id="stomach" style="transform-origin:205px 170px">
       <path id="stomachShape" d="M182 118 C148 122 136 168 158 198 C182 230 248 232 266 198 C282 168 262 152 244 160 C222 170 208 150 214 124 Z"
         fill="#ff9aa8" stroke="#e06b7e" stroke-width="5"/>
-      <circle cx="176" cy="150" r="5" fill="#fff" opacity=".6"/>
+      <circle cx="176" cy="150" r="5" fill="#fff" opacity=".6"/><circle cx="186" cy="180" r="4" fill="#5b4466"/><circle cx="214" cy="182" r="4" fill="#5b4466"/><path d="M193 194Q200 202 208 195" stroke="#5b4466" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="174" cy="192" r="5" fill="#ff6b81" opacity=".35"/>
       <g id="foodLayer"></g>
     </g>
     <g id="fx"></g>
@@ -340,14 +407,14 @@ function travel(el,tx,ty,ms=1400){
     const k=Math.min(1,(now-t0)/ms);
     let x,y; if(k<.7){ const p=eso.getPointAtLength(L*k/.7); x=p.x;y=p.y; }
     else{ const p=eso.getPointAtLength(L),q=(k-.7)/.3; x=p.x+(tx-p.x)*q; y=p.y+(ty-p.y)*q; }
-    el.setAttribute('x',x); el.setAttribute('y',y);
+    const w=+el.getAttribute('width')||0; el.setAttribute('x',x-w/2); el.setAttribute('y',y-w/2);
     k<1?requestAnimationFrame(f):res(); })(t0); });
 }
 
 const STEPS={
   /* STEP 1 호기심 유발 — 선택과 무관하게 진행 */
   choice(st,stage){
-    stage.innerHTML=`<div class="row">${st.options.map(o=>`<button class="choice"><span class="ic">${o.ic}</span>${o.t}</button>`).join('')}</div>`;
+    stage.innerHTML=`<div class="row">${st.options.map(o=>`<button class="choice">${art(o.ic,64)}${o.t}</button>`).join('')}</div>`;
     stage.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
       stage.querySelectorAll('.choice').forEach(x=>x.style.opacity=.4); b.style.opacity=1; b.classList.add('right');
       sfx(700); say(st.after); showNext(); });
@@ -358,7 +425,7 @@ const STEPS={
     const skip=document.createElement('button'); skip.className='btn-ghost'; skip.textContent='건너뛰기 ⏭';
     skip.style.cssText='position:absolute;right:20px;top:0'; skip.onclick=()=>{S.seenIntro=true;next();};
     stage.appendChild(skip);
-    const cap=svgEl('text',{x:200,y:-20,'font-size':34,'text-anchor':'middle'}); cap.textContent='🛸';
+    const cap=sv('🛸',40); cap.setAttribute('x',180); cap.setAttribute('y',-40);
     document.getElementById('fx').appendChild(cap);
     await wait(1500); if(!cap.isConnected) return;
     say(st.lines[0]); await travel(cap,200,26,700);
@@ -367,13 +434,13 @@ const STEPS={
   },
   /* STEP 3·4 음식 실험 — 모든 음식은 하나의 위로, 위가 늘어남 */
   feed(st,stage){
-    stage.innerHTML=bodySVG()+`<div class="foods">${st.foods.map((f,i)=>`<button class="food" data-i="${i}">${f.ic}</button>`).join('')}</div>`;
+    stage.innerHTML=bodySVG()+`<div class="foods">${st.foods.map((f,i)=>`<button class="food" data-i="${i}">${art(f.ic,64)}</button>`).join('')}</div>`;
     const layer=document.getElementById('foodLayer'),stom=document.getElementById('stomach');
     let n=0;
     stage.querySelectorAll('.food').forEach(b=>b.onclick=async()=>{
       const f=st.foods[b.dataset.i]; b.classList.add('used'); sfx(500+n*80);
       say(`${f.n}${/[가-힣]$/.test(f.n)&&((f.n.charCodeAt(f.n.length-1)-44032)%28)?'은':'는'} 어디로 갈까?`);
-      const t=svgEl('text',{'font-size':28,'text-anchor':'middle'}); t.textContent=f.ic; layer.appendChild(t);
+      const t=sv(f.ic,38); layer.appendChild(t);
       await travel(t,175+Math.random()*70,165+Math.random()*40);
       n++; stom.style.transform=`scale(${1+n*.07})`;
       say(`${f.n}도 위로 쏙! 위가 조금 커졌어.`);
@@ -382,14 +449,14 @@ const STEPS={
   },
   /* STEP 4 위의 크기 변화 — 슬라이더 조작, 한계와 배부름 신호 */
   slider(st,stage){
-    stage.innerHTML=bodySVG()+`<div class="col"><div id="face" style="font-size:80px">🙂</div>
-      <input type="range" min="0" max="3" step="1" value="0" id="sl"><div style="font-size:40px">🍚 ➜ 🍚🍚🍚🍚</div></div>`;
+    stage.innerHTML=bodySVG()+`<div class="col"><div id="face">${art('🙂',90)}</div>
+      <input type="range" min="0" max="3" step="1" value="0" id="sl"><div>${art('🍚',40)} ➜ ${art('🍚',34).repeat(4)}</div></div>`;
     const stom=document.getElementById('stomach'),shape=document.getElementById('stomachShape'),face=document.getElementById('face');
     stom.style.transform='scale(1.15)'; let max=0;
     const faces=['🙂','😋','😌','😣'],cols=['#ff9aa8','#ff8a9b','#ff7a90','#e85a72'];
     document.getElementById('sl').oninput=e=>{
       const v=+e.target.value; max=Math.max(max,v);
-      stom.style.transform=`scale(${1.15+v*.14})`; shape.setAttribute('fill',cols[v]); face.textContent=faces[v];
+      stom.style.transform=`scale(${1.15+v*.14})`; shape.setAttribute('fill',cols[v]); face.innerHTML=art(faces[v],90); if(v===3) react('wow');
       sfx(300+v*150); say(st.levels[v]);
       if(max===3) setTimeout(()=>{ say(st.done); showNext(); },2200);
     };
@@ -398,7 +465,7 @@ const STEPS={
   digest(st,stage){
     stage.innerHTML=bodySVG()+`<div class="col"><button class="btn-main" id="mix" style="font-size:28px">🤲 꿀렁꿀렁!</button><div id="cnt" style="font-size:30px">⚪⚪⚪</div></div>`;
     const layer=document.getElementById('foodLayer'),stom=document.getElementById('stomach'),fx=document.getElementById('fx');
-    ['🍚','🍖','🍎','🍦','🍰'].forEach((ic,i)=>{ const t=svgEl('text',{x:172+i*16,y:172+(i%2)*22,'font-size':26,'text-anchor':'middle'}); t.textContent=ic; t.style.transition='all .8s'; layer.appendChild(t); });
+    ['🍚','🍖','🍎','🍦','🍰'].forEach((ic,i)=>{ const t=sv(ic,34); t.setAttribute('x',156+i*16); t.setAttribute('y',152+(i%2)*22); t.style.transition='all .8s'; layer.appendChild(t); });
     stom.style.transform='scale(1.35)'; let k=0;
     const doMix=async()=>{
       if(k>=3) return;
@@ -406,7 +473,7 @@ const STEPS={
       say(st.taps[k]); k++;
       document.getElementById('cnt').textContent='🟢'.repeat(k)+'⚪'.repeat(3-k);
       if(k===1) for(let i=0;i<8;i++){ layer.appendChild(svgEl('circle',{cx:165+Math.random()*80,cy:150+Math.random()*50,r:5,fill:'#9be2ff',opacity:.8})); }
-      layer.querySelectorAll('text').forEach(t=>{ t.setAttribute('font-size',26-k*7); t.style.opacity=1-k*.3; });
+      layer.querySelectorAll('svg').forEach(t=>{ t.setAttribute('width',34-k*9); t.setAttribute('height',34-k*9); t.style.opacity=1-k*.3; });
       if(k===3){
         document.getElementById('mix').disabled=true;
         layer.innerHTML=''; document.getElementById('stomachShape').setAttribute('fill','#ffb894');
@@ -426,11 +493,11 @@ const STEPS={
     let qi=0;
     const show=()=>{
       const q=st.qs[qi]; say(q.q);
-      stage.innerHTML=`<div class="col"><h2>${qi+1} / ${st.qs.length}</h2><div class="row">${q.opts.map((o,i)=>`<button class="choice" data-i="${i}"><span class="ic">${o.ic}</span>${o.t}</button>`).join('')}</div></div>`;
+      stage.innerHTML=`<div class="col"><h2>${qi+1} / ${st.qs.length}</h2><div class="row">${q.opts.map((o,i)=>`<button class="choice" data-i="${i}">${art(o.ic,64)}${o.t}</button>`).join('')}</div></div>`;
       stage.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
         const o=q.opts[b.dataset.i];
         stage.querySelectorAll('.choice').forEach(x=>{ x.disabled=true; if(q.opts[x.dataset.i].ok) x.classList.add('right'); });
-        if(o.ok){ sfx(900); say('맞았어! '+q.why); } else { b.classList.add('wrong'); sfx(400); say('같이 볼까? '+q.why); }
+        if(o.ok){ react('happy'); sfx(900); say('맞았어! '+q.why); } else { b.classList.add('wrong'); react('wow'); sfx(400); say('같이 볼까? '+q.why); }
         const nb=document.createElement('button'); nb.className='btn-next'; nb.textContent='▶';
         nb.style.cssText='position:absolute;right:20px;bottom:10px';
         nb.onclick=()=>{ qi++; qi<st.qs.length?show():next(); }; stage.appendChild(nb);
@@ -442,8 +509,8 @@ const STEPS={
     const ep=curEp();
     if(!S.completed.includes(ep.id)) S.completed.push(ep.id);
     if(!S.dex.includes(ep.organ)) S.dex.push(ep.organ);
-    S.progress=null; save(); sfx(1200,.4);
-    stage.innerHTML=`<div class="card dex-detail"><h2>🎉 탐험 완료!</h2>${st.summary.map(s=>`<div>${s}</div>`).join('')}
+    S.progress=null; save(); sfx(1200,.4); react('happy');
+    stage.innerHTML=`<div class="card dex-detail"><h2>🎉 탐험 완료!</h2>${st.summary.map(s=>{const c=Array.from(s)[0];return `<div>${art(c,28)} ${s.slice(c.length).trim()}</div>`}).join('')}
       <p style="color:#e05a7a">📖 '위'가 도감에 등록되었어요! 다음 탐험지는 곧 열려요.</p>
       <div class="row"><button class="btn-sub" onclick="goDex('${ep.organ}')">📖 도감 보기</button>
       <button class="btn-ok" onclick="goMain()">🏠 처음으로</button></div></div>`;
