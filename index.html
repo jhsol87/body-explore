@@ -57,6 +57,7 @@
   input[type=range]{width:320px;height:60px;accent-color:#ff8fa3}
   .dex{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
   .dex-detail{max-width:560px;font-size:20px;line-height:1.6}
+  .hatb.sel{outline:5px solid #4a3b52}
   .hint{position:fixed;inset:0;background:rgba(255,247,236,.96);display:none;align-items:center;justify-content:center;flex-direction:column;font-size:26px;font-weight:700;z-index:99;text-align:center}
   @media (orientation:portrait) and (max-width:700px){ .hint.show{display:flex} }
   .loading{font-size:60px;animation:spin 1s linear infinite;display:inline-block}
@@ -91,13 +92,34 @@ const CONTENT = {
       func:'먹은 음식을 잠시 모아 두고, 잘게 부수고 소화액과 섞어요.',
       easy:'위는 쭉쭉 늘어나는 주머니예요. 음식이 들어오면 커지고, 꿀렁꿀렁 움직여서 음식을 죽처럼 만들어요.',
       fun:'밥배와 디저트배는 따로 없어요! 모든 음식은 하나의 위로 들어가요.' },
-    { id:'mouth', name:'입과 식도', icon:'👄', unlocked:false },
-    { id:'small', name:'소장', icon:'🌀', unlocked:false },
-    { id:'large', name:'대장', icon:'🔁', unlocked:false },
-    { id:'heart', name:'심장', icon:'❤️', unlocked:false },
-    { id:'lung',  name:'폐', icon:'🫁', unlocked:false },
-    { id:'brain', name:'뇌', icon:'🧠', unlocked:false },
-    { id:'bone',  name:'뼈와 근육', icon:'🦴', unlocked:false }
+    { id:'mouth', name:'입과 식도', icon:'👄', unlocked:true, episode:'ep_mouth_01',
+      location:'얼굴 아래쪽 입에서 시작해 목 안쪽, 가슴을 지나 위까지 이어져요.', func:'음식을 씹어 삼키고, 식도로 위까지 보내 줘요.',
+      easy:'이로 씹고 침과 섞어서 꿀꺽! 식도가 꿀렁꿀렁 밀어서 음식을 위로 보내요.',
+      fun:'물구나무를 서도 음식이 위로 내려가요!' },
+    { id:'small', name:'소장', icon:'🌀', unlocked:true, episode:'ep_small_01',
+      location:'배 가운데에 구불구불 접혀 있어요.', func:'음식에서 영양분을 흡수해서 피로 보내요.',
+      easy:'소장은 아주 긴 길이에요. 죽처럼 된 음식에서 영양분을 쏙쏙 흡수해요.',
+      fun:'소장을 쭉 펴면 우리 키보다 훨씬 길어요!' },
+    { id:'large', name:'대장', icon:'🔁', unlocked:true, episode:'ep_large_01',
+      location:'배 가장자리를 빙 둘러싸고 있어요.', func:'남은 물을 흡수하고 찌꺼기를 똥으로 만들어요.',
+      easy:'소장보다 굵고 짧은 길이에요. 물을 흡수하고 남은 찌꺼기를 똥으로 만들어요.',
+      fun:'대장 속에는 착한 세균 친구들이 살고 있어요!' },
+    { id:'heart', name:'심장', icon:'❤️', unlocked:true, episode:'ep_heart_01',
+      location:'가슴 가운데에서 살짝 왼쪽에 있어요.', func:'피를 온몸으로 보내는 펌프예요.',
+      easy:'쿵쿵 뛰면서 피를 온몸으로 보내요. 달리면 더 빨리 뛰어요.',
+      fun:'심장은 내 주먹만 하고, 잘 때도 쉬지 않고 뛰어요!' },
+    { id:'lung', name:'폐', icon:'🫁', unlocked:true, episode:'ep_lung_01',
+      location:'가슴 속 심장 양옆에 두 개 있어요.', func:'숨 쉴 때 공기 속 산소를 몸으로 받아들여요.',
+      easy:'숨을 들이마시면 공기가 폐로 들어와 커지고, 내쉬면 작아져요.',
+      fun:'우리는 자는 동안에도 쉬지 않고 숨을 쉬어요!' },
+    { id:'brain', name:'뇌', icon:'🧠', unlocked:true, episode:'ep_brain_01',
+      location:'머리뼈 속에 안전하게 들어 있어요.', func:'생각하고 기억하고, 몸에 움직이라고 명령을 보내요.',
+      easy:'뇌는 몸의 대장님이에요. 보고 듣고 생각하고 몸을 움직이게 해요.',
+      fun:'뇌는 단단한 머리뼈가 지켜 줘요!' },
+    { id:'bone', name:'뼈와 근육', icon:'🦴', unlocked:true, episode:'ep_bone_01',
+      location:'온몸에 있어요. 근육은 뼈에 붙어 있어요.', func:'뼈는 몸의 모양을 지키고, 근육은 뼈를 움직여요.',
+      easy:'뼈는 단단하게 몸을 받쳐 주고, 근육이 줄었다 늘었다 하며 뼈를 움직여요.',
+      fun:'아기 때는 뼈가 더 많은데 크면서 서로 붙어서 줄어들어요!' }
   ],
   episodes: {
     ep_stomach_01: {
@@ -132,13 +154,66 @@ const CONTENT = {
       ]
     }
   },
-  presets:['😀','🧒','👧','👦','🐻'],
   suits:['#ff8fa3','#8fd3ff','#7ed99b','#ffcc4d']
 };
 
 /* =========================================================
    2. 저장소 (10.1 로컬 저장 / 11.3 손상 시 초기화)
    ========================================================= */
+/* 에피소드 작성 도우미: CH 선택 / RV 눌러서 알아보기 / TP 반복 눌러보기 / OR 순서 / Q 퀴즈 */
+const CH=(say,a,b,c,after)=>({type:'choice',say,options:[a,b,c].map(([ic,t])=>({ic,t})),after});
+const RV=(say,cards,done)=>({type:'reveal',say,cards:cards.map(([ic,t,d])=>({ic,t,d})),done});
+const TP=(say,ic,btn,mode,msgs,done)=>({type:'tap',say,ic,btn,mode,msgs,done});
+const OR=(say,items,done)=>({type:'order',say,items:items.map(([ic,t])=>({ic,t})),done});
+const Q=(q,ok,bad,why)=>{ const a={ic:ok[0],t:ok[1],ok:true},b={ic:bad[0],t:bad[1]}; return {q,why,opts:Math.random()<.5?[a,b]:[b,a]}; };
+const QZ=qs=>({type:'quiz',say:'탐험 확인! 알맞은 그림을 골라 보자.',qs});
+const DONE=(say,summary)=>({type:'complete',say,summary});
+Object.assign(CONTENT.episodes,{
+ ep_mouth_01:{id:'ep_mouth_01',title:'물구나무를 서도 음식이 내려갈까?',organ:'mouth',steps:[
+  CH('물구나무를 서서 물을 마셔도 꿀꺽 내려갈까?',['🙂','내려가요!'],['😣','안 내려가요'],['🤔','잘 모르겠어'],'좋아! 입과 식도를 탐험하며 확인해 보자!'),
+  RV('입 안에는 음식을 도와주는 친구들이 있어. 눌러서 만나 보자!',[['🦷','이','이가 음식을 잘게 씹어 줘요.'],['👅','혀','혀가 음식을 굴려서 삼키기 좋게 만들어요.'],['💧','침','침이 음식을 촉촉하게 해서 잘 넘어가게 해요.']],'이, 혀, 침이 힘을 합쳐 음식을 부드럽게 만들어요!'),
+  TP('꿀꺽! 버튼을 눌러서 음식을 삼켜 보자!','👄','꿀꺽!','pulse',['음식이 입에서 씹혀요.','꿀꺽! 음식이 식도로 들어가요.','식도가 꿀렁꿀렁 음식을 아래로 밀어 줘요.'],'식도가 음식을 꿀렁꿀렁 밀어 줘서 거꾸로 서도 내려가요!'),
+  OR('음식이 지나가는 길을 순서대로 눌러 보자!',[['👄','입'],['eso','식도'],['🫃','위']],'맞아! 입 → 식도 → 위 순서로 가요.'),
+  QZ([Q('음식을 잘게 씹어 주는 친구는?',['🦷','이'],['🫁','폐'],'이가 음식을 잘게 씹어 줘요.'),Q('음식을 위로 보내 주는 길은?',['eso','식도'],['🫁','폐'],'음식은 식도를 지나 위로 가요.')]),
+  DONE('탐험 성공! 오늘 배운 것을 도감에 기록했어!',['🦷 이와 혀와 침이 음식을 부드럽게 만들어요.','eso 식도가 음식을 꿀렁꿀렁 밀어 줘요.','🫃 음식은 입 → 식도 → 위로 가요.'])]},
+ ep_small_01:{id:'ep_small_01',title:'영양분은 어디로 갈까?',organ:'small',steps:[
+  CH('소장은 길까, 짧을까?',['🧊','짧아요'],['🌀','아주 길어요'],['🤔','잘 모르겠어'],'소장으로 들어가서 직접 알아보자!'),
+  RV('소장 안에는 영양분이 가득해! 눌러서 알아보자.',[['🌀','구불구불 길','소장은 아주 길어요. 구불구불 접혀서 배 속에 쏙 들어가 있어요.'],['🍎','영양분','음식에서 몸에 필요한 영양분이 나와요.'],['🩸','피','영양분은 피를 타고 온몸으로 가요.']],'소장은 영양분을 흡수해서 피로 보내 줘요!'),
+  TP('버튼을 눌러서 영양분을 흡수해 보자!','🌀','영양분 쏙쏙!','flash',['죽처럼 된 음식이 소장에 들어와요.','영양분이 소장 벽으로 쏙쏙 흡수돼요.','영양분이 피를 타고 온몸으로 떠나요!'],'영양분 덕분에 키도 크고 힘도 세져요!'),
+  QZ([Q('영양분을 흡수하는 곳은?',['🌀','소장'],['🫁','폐'],'영양분은 소장에서 흡수해요.'),Q('영양분은 무엇을 타고 온몸으로 갈까?',['🩸','피'],['💨','바람'],'영양분은 피를 타고 가요.')]),
+  DONE('탐험 성공! 소장 도감을 기록했어!',['🌀 소장은 아주 길어요.','🍎 음식에서 영양분을 흡수해요.','🩸 영양분은 피를 타고 온몸으로 가요.'])]},
+ ep_large_01:{id:'ep_large_01',title:'먹고 남은 찌꺼기는 어디로 갈까?',organ:'large',steps:[
+  CH('먹고 남은 찌꺼기는 어디로 갈까?',['🧊','그냥 사라져요'],['🔁','대장으로 가요'],['🤔','잘 모르겠어'],'대장으로 가서 확인해 보자!'),
+  RV('대장에서는 무슨 일이 생길까? 눌러서 알아보자!',[['🔁','넓은 길','대장은 소장보다 굵고 짧은 길이에요.'],['💧','물','대장은 남은 물을 흡수해서 몸에 돌려줘요.'],['💩','똥','남은 찌꺼기가 단단해져서 똥이 돼요.']],'대장은 물을 흡수하고 찌꺼기를 똥으로 만들어요!'),
+  OR('음식이 지나가는 길을 순서대로 눌러 보자!',[['🫃','위'],['🌀','소장'],['🔁','대장']],'위 → 소장 → 대장 순서예요. 마지막에 똥이 되어 나와요.'),
+  QZ([Q('물을 흡수하고 똥을 만드는 곳은?',['🔁','대장'],['🧠','뇌'],'대장이 물을 흡수하고 똥을 만들어요.'),Q('똥은 무엇이 모여서 될까?',['🥣','먹고 남은 찌꺼기'],['🧊','얼음'],'먹고 남은 찌꺼기가 모여서 똥이 돼요.')]),
+  DONE('탐험 성공! 대장 도감을 기록했어!',['🔁 대장은 굵고 짧은 길이에요.','💧 대장이 남은 물을 흡수해요.','💩 찌꺼기는 똥이 되어 나와요.'])]},
+ ep_heart_01:{id:'ep_heart_01',title:'달리면 심장은 어떻게 될까?',organ:'heart',steps:[
+  CH('달리기를 하면 심장은 어떻게 될까?',['🙂','천천히 뛰어요'],['❤️','더 빨리 뛰어요'],['🤔','잘 모르겠어'],'심장 소리를 직접 느껴 보자!'),
+  RV('심장은 어떤 일을 할까? 눌러서 알아보자!',[['❤️','심장','심장은 내 주먹만 한 크기예요.'],['🩸','피','심장은 피를 온몸으로 보내 주는 펌프예요.'],['💨','산소','피는 숨 쉬어 얻은 공기 속 산소도 싣고 가요.']],'심장이 쿵쿵 뛰면서 피를 온몸으로 보내요!'),
+  TP('쿵쿵! 버튼을 눌러서 심장을 뛰게 해 보자!','❤️','쿵쿵!','pulse',['쿵! 피가 쭉 나가요.','쿵쿵! 심장이 쉬지 않고 뛰어요.','쿵쿵쿵! 피가 온몸을 돌아요.','쿵쿵쿵쿵! 심장은 잘 때도 뛰어요!'],'달리면 심장이 더 빨리 뛰어서 피를 더 많이 보내 줘요!'),
+  QZ([Q('피를 온몸으로 보내는 펌프는?',['❤️','심장'],['🫁','폐'],'심장이 피를 온몸으로 보내요.'),Q('달리면 심장은?',['❤️','더 빨리 뛰어요'],['🧊','멈춰요'],'달리면 심장이 더 빨리 뛰어요.')]),
+  DONE('탐험 성공! 심장 도감을 기록했어!',['❤️ 심장은 쉬지 않고 뛰어요.','🩸 피를 온몸으로 보내요.','💨 피는 산소도 싣고 가요.'])]},
+ ep_lung_01:{id:'ep_lung_01',title:'숨을 쉬면 몸속에서 무슨 일이?',organ:'lung',steps:[
+  CH('숨을 들이마시면 가슴 속은 어떻게 될까?',['💨','공기가 들어와요'],['🧊','아무 일도 없어요'],['🤔','잘 모르겠어'],'폐 속으로 들어가 보자!'),
+  RV('폐는 무슨 일을 할까? 눌러서 알아보자!',[['🫁','폐','폐는 가슴 속에 왼쪽 오른쪽 두 개가 있어요.'],['💨','공기','코와 입으로 들이마신 공기가 폐로 가요.'],['🩸','피','폐에서 공기 속 산소가 피로 들어가요.']],'폐는 공기 속 산소를 몸에 전해 줘요!'),
+  TP('숨쉬기 버튼을 눌러서 폐를 움직여 보자!','🫁','후~','breathe',['후~ 숨을 들이마셔요! 폐가 커져요.','후~ 숨을 내쉬어요! 폐가 작아져요.','다시 들이마셔요! 공기가 쏙!','다시 내쉬어요! 후~'],'우리는 자는 동안에도 쉬지 않고 숨을 쉬어요!'),
+  QZ([Q('숨 쉴 때 공기가 가는 곳은?',['🫁','폐'],['🫃','위'],'공기는 폐로 가요.'),Q('숨을 들이마시면 폐는?',['💨','커져요'],['🧊','얼어요'],'숨을 들이마시면 폐가 커져요.')]),
+  DONE('탐험 성공! 폐 도감을 기록했어!',['🫁 폐는 가슴 속에 두 개 있어요.','💨 숨을 쉬면 공기가 폐로 가요.','🩸 산소가 피로 들어가요.'])]},
+ ep_brain_01:{id:'ep_brain_01',title:'생각은 어디에서 할까?',organ:'brain',steps:[
+  CH('내 몸에서 생각하는 곳은 어디일까?',['🧠','머리 속 뇌'],['🫃','배 속 위'],['🤔','잘 모르겠어'],'머리 속 뇌를 탐험해 보자!'),
+  RV('뇌는 어떤 일을 할까? 눌러서 알아보자!',[['👀','보고 듣기','눈과 귀가 느낀 것을 뇌가 알아봐요.'],['🧠','생각하기','뇌는 생각하고 기억하고 느낌을 만들어요.'],['💪','움직이기','뇌가 명령을 보내면 몸이 움직여요.']],'뇌는 몸의 대장님이에요!'),
+  TP('번쩍! 버튼을 눌러서 뇌를 깨워 보자!','🧠','번쩍!','flash',['번쩍! 뇌가 눈으로 본 것을 알아봐요.','번쩍! 뇌가 기억을 꺼내요.','번쩍! 뇌가 손에게 명령해요.'],'뇌는 우리 몸 전체에 명령을 보내는 대장님이에요!'),
+  QZ([Q('생각하고 기억하는 곳은?',['🧠','뇌'],['🦴','뼈'],'뇌가 생각하고 기억해요.'),Q('몸을 움직이라고 명령하는 곳은?',['🧠','뇌'],['🫃','위'],'뇌가 몸에 명령을 보내요.')]),
+  DONE('탐험 성공! 뇌 도감을 기록했어!',['🧠 뇌는 생각하고 기억해요.','👀 보고 들은 것을 알아봐요.','💪 몸에 움직이라고 명령해요.'])]},
+ ep_bone_01:{id:'ep_bone_01',title:'뼈와 근육은 어떻게 몸을 움직일까?',organ:'bone',steps:[
+  CH('뼈가 없으면 우리 몸은 어떻게 될까?',['🙂','똑바로 서요'],['😌','흐물흐물해요'],['🤔','잘 모르겠어'],'뼈와 근육을 만나 보자!'),
+  RV('뼈와 근육은 어떤 일을 할까? 눌러서 알아보자!',[['🦴','뼈','뼈는 단단해서 몸의 모양을 지켜 줘요.'],['💪','근육','근육은 줄어들었다 늘어나며 몸을 움직여요.'],['🧠','뇌','뇌가 명령하면 근육이 움직여요.']],'뼈와 근육이 함께 일해서 몸이 움직여요!'),
+  TP('힘주기 버튼을 눌러서 근육을 움직여 보자!','💪','힘주기!','pulse',['근육이 단단하게 줄어들어요.','근육이 당기니까 뼈가 움직여요!','힘을 풀면 근육이 쭉 늘어나요.'],'근육이 뼈를 당겨서 팔도 다리도 움직여요!'),
+  QZ([Q('몸의 모양을 지켜 주는 것은?',['🦴','뼈'],['💧','침'],'뼈가 몸의 모양을 지켜 줘요.'),Q('줄어들었다 늘어나며 몸을 움직이는 것은?',['💪','근육'],['🧊','얼음'],'근육이 줄었다 늘었다 하며 움직여요.')]),
+  DONE('탐험 성공! 뼈와 근육 도감을 기록했어!',['🦴 뼈는 몸의 모양을 지켜요.','💪 근육이 뼈를 움직여요.','🧠 뇌가 근육에게 명령해요.'])]}
+});
+
 const PK='bodyExplorer.profiles',KEY0='bodyExplorer.v1';
 let P=(()=>{ try{ const d=JSON.parse(localStorage.getItem(PK)); if(d&&d.list&&d.list.length) return d; }catch(e){} return {list:['p1'],cur:'p1'}; })();
 const keyOf=id=>id==='p1'?KEY0:KEY0+'.'+id;
@@ -204,59 +279,38 @@ const ART={
 '😌':FC+'<path d="M19 27Q23 31 27 27M37 27Q41 31 45 27M22 40Q32 46 42 40" fill="none"/>',
 '😣':'<circle cx="32" cy="32" r="26" fill="#ffb894"/><path d="M18 24L28 30M46 24L36 30M22 44Q32 36 42 44" fill="none"/>',
 '🛸':'<ellipse cx="32" cy="40" rx="28" ry="12" fill="#8fd3ff"/><path d="M18 36Q18 14 32 14T46 36Z" fill="#fff"/><circle cx="32" cy="42" r="3" fill="#ffcc4d"/>',
+'eso':tube('M32 6V58','#f7b3bb'),
+'🦷':'<path d="M14 14Q32 6 50 14 54 36 46 56 40 56 36 40H28Q24 56 18 56 10 36 14 14Z" fill="#fff"/>',
+'👅':'<path d="M14 14H50Q50 52 32 56T14 14Z" fill="#ff8fa3"/><path d="M32 22V38" fill="none"/>',
+'💧':'<path d="M32 6Q10 34 14 44 18 58 32 58T50 44Q54 34 32 6Z" fill="#8fd3ff"/>',
+'🩸':'<path d="M32 6Q10 34 14 44 18 58 32 58T50 44Q54 34 32 6Z" fill="#ff6b6b"/>',
+'💩':'<path d="M10 54Q8 42 22 40 14 32 28 28 26 18 38 12 36 26 48 30 56 38 58 52 52 56H14Z" fill="#b9825b"/><circle cx="28" cy="46" r="2" fill="#5b4466"/><circle cx="40" cy="46" r="2" fill="#5b4466"/>',
+'💨':'<path d="M8 22H38Q48 22 48 14T40 8M8 34H50Q60 34 60 42T50 50H30M8 46H24" fill="none" stroke-width="5" stroke="#8fd3ff"/>',
+'⚡':'<path d="M36 4L12 36H28L24 60 52 24H36Z" fill="#ffe08a"/>',
+'💪':'<path d="M8 42Q12 22 26 22L34 8 44 12 40 26Q56 26 56 42 56 56 36 56 16 58 8 42Z" fill="#ffd0a8"/><path d="M26 40Q34 32 42 40" fill="none"/>',
+'👀':'<ellipse cx="32" cy="32" rx="26" ry="16" fill="#fff"/><circle cx="32" cy="32" r="9" fill="#5b4466"/><circle cx="35" cy="29" r="3" fill="#fff" stroke="none"/>',
 '🎈':'<path d="M32 6C14 6 12 34 32 46 52 34 50 6 32 6Z" fill="#ff8fa3"/><path d="M32 46L28 58" fill="none"/>'};
 const wrap=e=>`<g stroke="#5b4466" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${ART[e]}</g>`;
-const art=(e,s=48)=>ART[e]?`<svg class="art" width="${s}" height="${s}" viewBox="0 0 64 64">${wrap(e)}</svg>`:e;
+const art=(e,s=48)=>!e?'':ART[e]?`<svg class="art" width="${s}" height="${s}" viewBox="0 0 64 64">${wrap(e)}</svg>`:e;
 function sv(e,w){ const n=svgEl('svg',{width:w,height:w,viewBox:'0 0 64 64'}); n.innerHTML=wrap(e); return n; }
 function react(m){ const a=document.querySelector('.talk .avatar'); if(!a) return; a.classList.remove('bounce','happy','wow'); void a.offsetWidth; a.classList.add(m); }
 const app=document.getElementById('app');
+const SKINS=['#ffe0c2','#f2c6a0','#d9a273','#a8724a'],HAIRS=['#4a3b52','#8a5a2b','#e6b422','#d9534f'],HATS=['cap','helmet','safari','ears'];
+const HAT={
+ cap:H=>`<path d="M17 24Q17 5 38 5T59 24Z" fill="${H}"/><rect x="44" y="20" width="24" height="7" rx="3.5" fill="${H}"/>`,
+ helmet:H=>`<path d="M16 26Q16 3 38 3T60 26Z" fill="${H}"/><rect x="14" y="23" width="48" height="6" rx="3" fill="#fff"/><circle cx="38" cy="13" r="5" fill="#ffe08a"/>`,
+ safari:H=>`<ellipse cx="38" cy="21" rx="30" ry="6" fill="${H}"/><path d="M24 21Q24 3 38 3T52 21Z" fill="${H}"/><rect x="24" y="15" width="28" height="4" fill="#fff" stroke="none"/>`,
+ ears:H=>`<ellipse cx="26" cy="-2" rx="6" ry="15" fill="#fff"/><ellipse cx="50" cy="-2" rx="6" ry="15" fill="#fff"/><path d="M18 22Q38 6 58 22" fill="none" stroke-width="6" stroke="${H}"/>`};
 function avatar(h=160,bounce=true){
-  const c=S.character||{emoji:'🙂',suit:CONTENT.suits[0]};
-  const face=c.face?`<img class="face photo" src="${c.face}" alt="내 캐릭터">`:`<div class="face">${c.emoji||'🙂'}</div>`;
-  return `<div class="avatar ${bounce?'bounce':''}" style="--h:${h}px">${face}
-  <svg class="body" viewBox="0 0 100 100" style="overflow:visible"><rect x="42" y="-4" width="16" height="16" rx="6" fill="#f2c6a0"/>
-    <rect x="42" y="68" width="7" height="30" rx="3.5" fill="#5b6c8f"/><rect x="52" y="68" width="7" height="30" rx="3.5" fill="#5b6c8f"/>
-    <rect x="16" y="14" width="10" height="38" rx="5" fill="${c.suit}" transform="rotate(18 21 14)"/>
-    <rect x="74" y="14" width="10" height="38" rx="5" fill="${c.suit}" transform="rotate(-18 79 14)"/>
-    <rect x="26" y="6" width="48" height="66" rx="20" fill="${c.suit}"/>
-    <circle cx="50" cy="36" r="9" fill="#fff" opacity=".85"/><text x="50" y="40" font-size="11" text-anchor="middle">🔍</text>
-  </svg></div>`;
-}
-
-/* 사진 → 2D 만화 캐릭터 변환
-   ※ 현재는 브라우저 안에서만 처리(서버 전송 없음). 
-     실제 AI 이미지 생성 서비스로 교체 시 이 함수만 바꾸면 됩니다. */
-const AI_ENDPOINT='';   // 외부 AI 변환 서비스 주소(투명 PNG 반환). 비어 있으면 기기 안에서만 처리
-async function aiStylize(file){ const fd=new FormData(); fd.append('image',file); const r=await fetch(AI_ENDPOINT,{method:'POST',body:fd}); if(!r.ok) return null;
-  const b=await r.blob(); return new Promise(ok=>{ const fr=new FileReader(); fr.onload=()=>ok(fr.result); fr.readAsDataURL(b); }); }
-async function generateCharacter(file){
-  if(AI_ENDPOINT && confirm('보호자 확인: 사진을 AI 서비스로 보내 캐릭터를 만들까요? 아니면 이 기기 안에서만 변환해요.')){
-    try{ const r=await aiStylize(file); if(r) return r; }catch(e){} }
-  const url=URL.createObjectURL(file);
-  try{
-    const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url;});
-    const s=256,cv=document.createElement('canvas');cv.width=cv.height=s;const ctx=cv.getContext('2d');
-    const m=Math.min(img.width,img.height);
-    ctx.filter='saturate(1.4) contrast(1.1) brightness(1.05)';
-    ctx.drawImage(img,(img.width-m)/2,(img.height-m)*.25,m,m,0,0,s,s); ctx.filter='none';
-    const d=ctx.getImageData(0,0,s,s),p=d.data; let r=0,g=0,b=0,n=0;
-    for(let i=0;i<s;i++) for(const [x,y] of [[i,0],[i,s-1],[0,i],[s-1,i]]){ const k=(y*s+x)*4; r+=p[k];g+=p[k+1];b+=p[k+2];n++; }
-    r/=n;g/=n;b/=n;
-    const bg=new Uint8Array(s*s),st=[],push=(x,y)=>{ if(x<0||y<0||x>=s||y>=s) return; const i=y*s+x,k=i*4;
-      if(bg[i]||Math.hypot(p[k]-r,p[k+1]-g,p[k+2]-b)>62) return; bg[i]=1; st.push(i); };
-    for(let i=0;i<s;i++){ push(i,0);push(i,s-1);push(0,i);push(s-1,i); }
-    while(st.length){ const i=st.pop(),x=i%s,y=(i/s)|0; push(x+1,y);push(x-1,y);push(x,y+1);push(x,y-1); }
-    const useBg=bg.reduce((a,v)=>a+v,0)<s*s*.7, step=36;                 // 배경 제거 + 머리 모양(타원) 안전 마스크
-    for(let y=0;y<s;y++) for(let x=0;x<s;x++){ const i=y*s+x,k=i*4,dx=(x-s/2)/(s*.46),dy=(y-s/2)/(s*.5);
-      let a=Math.max(0,Math.min(1,(1-dx*dx-dy*dy)*6)); if(useBg&&bg[i]) a=0; p[k+3]=Math.round(a*255);
-      for(let c=0;c<3;c++) p[k+c]=Math.min(255,Math.round(p[k+c]/step)*step+10); }
-    ctx.putImageData(d,0,0);
-    const sil=document.createElement('canvas');sil.width=sil.height=s;const sc=sil.getContext('2d');
-    sc.drawImage(cv,0,0);sc.globalCompositeOperation='source-in';sc.fillStyle='#fff';sc.fillRect(0,0,s,s);
-    const out=document.createElement('canvas');out.width=out.height=s;const o=out.getContext('2d');
-    for(let a=0;a<12;a++) o.drawImage(sil,Math.cos(a*Math.PI/6)*5,Math.sin(a*Math.PI/6)*5);   // 스티커 느낌 외곽선
-    o.drawImage(cv,0,0); return out.toDataURL('image/png');
-  } finally { URL.revokeObjectURL(url); }                          // 원본 사진은 보관하지 않음
+  const c=Object.assign({hat:'cap',suit:CONTENT.suits[0],skin:SKINS[0],hair:HAIRS[0]},S.character||{});
+  return `<div class="avatar ${bounce?'bounce':''}" style="--h:${h}px"><svg viewBox="0 0 76 100" style="width:100%;height:100%;overflow:visible"><g stroke="#5b4466" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="28" y="78" width="8" height="20" rx="4" fill="#5b6c8f"/><rect x="40" y="78" width="8" height="20" rx="4" fill="#5b6c8f"/>
+    <rect x="11" y="50" width="9" height="26" rx="4.5" fill="${c.suit}" transform="rotate(14 16 50)"/><rect x="56" y="50" width="9" height="26" rx="4.5" fill="${c.suit}" transform="rotate(-14 60 50)"/>
+    <rect x="22" y="46" width="32" height="38" rx="12" fill="${c.suit}"/><circle cx="38" cy="63" r="6" fill="#fff"/><path d="M41 66L45 70"/>
+    <circle cx="38" cy="30" r="20" fill="${c.skin}"/><path d="M18 28Q20 10 38 10T58 28Q50 20 38 22T18 28Z" fill="${c.hair}"/>
+    <circle cx="31" cy="33" r="2.4" fill="#5b4466" stroke="none"/><circle cx="45" cy="33" r="2.4" fill="#5b4466" stroke="none"/>
+    <circle cx="26" cy="39" r="3" fill="#ff8fa3" opacity=".5" stroke="none"/><circle cx="50" cy="39" r="3" fill="#ff8fa3" opacity=".5" stroke="none"/>
+    <path d="M33 40Q38 45 43 40" fill="none"/>${(HAT[c.hat]||HAT.cap)(c.suit)}</g></svg></div>`;
 }
 
 /* =========================================================
@@ -291,39 +345,17 @@ function resetAll(){ if(confirm('보호자 확인: 이 친구의 기록과 캐�
    6. 화면: 캐릭터 만들기 (4.1~4.3)
    ========================================================= */
 let draft=null;
-function goCreate(){
-  draft={...(S.character||{emoji:'😀',suit:CONTENT.suits[0]})};
-  app.innerHTML=`<div class="screen">
-    <div class="col card">
-      <h2>📷 얼굴 사진으로 만들기</h2>
-      <img id="prev" class="preview" alt="">
-      <label class="btn-sub" style="border-radius:24px;padding:16px 26px;font-weight:700;font-size:22px;cursor:pointer">
-        사진 고르기<input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden></label>
-      <button class="btn-main" id="gen" disabled>✨ 캐릭터 만들기</button>
-      <small style="max-width:260px;text-align:center">보호자 안내: 사진은 이 기기 안에서만 변환되며 원본은 저장하지 않아요.</small>
-    </div>
-    <div class="col card">
-      <div id="av">${avatarDraft()}</div>
-      <div class="row">${CONTENT.presets.map(e=>`<button class="btn-ghost" style="font-size:34px;padding:6px" onclick="pickPreset('${e}')">${e}</button>`).join('')}</div>
-      <div class="suits">${CONTENT.suits.map(c=>`<button class="suit ${draft.suit===c?'sel':''}" style="background:${c}" onclick="pickSuit('${c}',this)"></button>`).join('')}</div>
-      <button class="btn-ok" onclick="saveChar()">✅ 이 캐릭터로 탐험!</button>
-    </div></div>`;
-  const file=document.getElementById('file'),gen=document.getElementById('gen'),prev=document.getElementById('prev');
-  let picked=null;
-  file.onchange=()=>{ picked=file.files[0]; if(!picked) return;
-    if(prev.src) URL.revokeObjectURL(prev.src);
-    prev.src=URL.createObjectURL(picked); gen.disabled=false; };
-  gen.onclick=async()=>{
-    gen.innerHTML='<span class="loading">🌀</span>'; gen.disabled=true;
-    try{ draft.face=await generateCharacter(picked); refreshDraft(); sfx(800); speak('짠! 캐릭터가 만들어졌어!'); gen.textContent='✨ 다시 만들기'; }
-    catch(e){ alert('사진을 바꾸지 못했어요. 다른 사진으로 다시 해 볼까요?'); gen.textContent='✨ 다시 시도'; }
-    gen.disabled=false;
-  };
+function goCreate(){ draft=Object.assign({hat:'cap',suit:CONTENT.suits[0],skin:SKINS[0],hair:HAIRS[0]},S.character||{}); drawCreate(); }
+function avatarOf(ch,h){ const o=S.character; S.character=ch; const r=avatar(h,false); S.character=o; return r; }
+function drawCreate(){
+  const sw=(a,k)=>`<div class="suits">${a.map(c=>`<button class="suit ${draft[k]===c?'sel':''}" style="background:${c}" onclick="pick('${k}','${c}')"></button>`).join('')}</div>`;
+  app.innerHTML=`<div class="screen"><div class="col card">${avatarOf(draft,230)}</div>
+    <div class="col card"><h2>🎒 나의 탐험대원 꾸미기</h2>
+      <div class="row">${HATS.map(h=>`<button class="btn-ghost hatb ${draft.hat===h?'sel':''}" style="padding:4px 10px" onclick="pick('hat','${h}')">${avatarOf({...draft,hat:h},64)}</button>`).join('')}</div>
+      ${sw(CONTENT.suits,'suit')}${sw(SKINS,'skin')}${sw(HAIRS,'hair')}
+      <button class="btn-ok" onclick="saveChar()">✅ 이 모습으로 탐험!</button></div></div>`;
 }
-function avatarDraft(){ const o=S.character; S.character=draft; const h=avatar(200); S.character=o; return h; }
-function refreshDraft(){ document.getElementById('av').innerHTML=avatarDraft(); }
-function pickPreset(e){ draft.emoji=e; delete draft.face; refreshDraft(); sfx(500); }
-function pickSuit(c,el){ draft.suit=c; document.querySelectorAll('.suit').forEach(b=>b.classList.remove('sel')); el.classList.add('sel'); refreshDraft(); }
+function pick(k,v){ draft[k]=v; sfx(500); drawCreate(); }
 function saveChar(){ S.character=draft; save(); sfx(900); goMain(); }
 function goProfiles(){
   const cards=P.list.map(id=>{ const d=JSON.parse(localStorage.getItem(keyOf(id))||'null')||{}, o=S.character, me=id===P.cur;
@@ -412,6 +444,28 @@ function travel(el,tx,ty,ms=1400){
 }
 
 const STEPS={
+  reveal(st,stage){ let n=0;
+    stage.innerHTML=`<div class="row">${st.cards.map((c,i)=>`<button class="choice" data-i="${i}">${art(c.ic,64)}${c.t}</button>`).join('')}</div>`;
+    stage.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{ if(b.classList.contains('right')) return;
+      b.classList.add('right'); sfx(600+n*100); say(st.cards[b.dataset.i].d);
+      if(++n===st.cards.length) setTimeout(()=>{ say(st.done); showNext(); },3400); }); },
+  tap(st,stage){ let k=0,N=st.msgs.length;
+    stage.innerHTML=`<div class="col"><div id="big" style="transition:transform .35s cubic-bezier(.3,1.6,.5,1),filter .3s">${art(st.ic,190)}</div><button class="btn-main" id="tp" style="font-size:28px">${st.btn}</button><div id="tc" style="font-size:26px">${'⚪'.repeat(N)}</div></div>`;
+    const big=document.getElementById('big');
+    document.getElementById('tp').onclick=()=>{ if(k>=N) return;
+      big.style.transform=st.mode==='breathe'?(k%2?'scale(.85)':'scale(1.3)'):'scale(1.25)';
+      if(st.mode==='flash') big.style.filter='drop-shadow(0 0 18px #ffd34d)';
+      if(st.mode!=='breathe') setTimeout(()=>{ big.style.transform='scale(1)'; big.style.filter='none'; },st.mode==='flash'?600:250);
+      sfx(300+k*120,.25); say(st.msgs[k]); k++;
+      document.getElementById('tc').textContent='🟢'.repeat(k)+'⚪'.repeat(N-k);
+      if(k===N) setTimeout(()=>{ say(st.done); showNext(); },2600); }; },
+  order(st,stage){ let k=0; const idx=st.items.map((_,i)=>i).sort(()=>Math.random()-.5);
+    stage.innerHTML=`<div class="col"><div id="path" style="min-height:40px;font-size:26px;font-weight:700"></div><div class="row">${idx.map(i=>`<button class="choice" data-i="${i}">${art(st.items[i].ic,64)}${st.items[i].t}</button>`).join('')}</div></div>`;
+    stage.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
+      if(+b.dataset.i!==k){ b.classList.add('wrong'); sfx(300); say('순서를 다시 생각해 볼까? 가장 먼저 만나는 곳은 어디일까?'); setTimeout(()=>b.classList.remove('wrong'),600); return; }
+      b.classList.add('right'); b.disabled=true; sfx(600+k*120); k++;
+      document.getElementById('path').textContent=st.items.slice(0,k).map(x=>x.t).join(' ➜ ');
+      if(k===st.items.length){ say(st.done); showNext(); } }); },
   /* STEP 1 호기심 유발 — 선택과 무관하게 진행 */
   choice(st,stage){
     stage.innerHTML=`<div class="row">${st.options.map(o=>`<button class="choice">${art(o.ic,64)}${o.t}</button>`).join('')}</div>`;
@@ -511,7 +565,7 @@ const STEPS={
     if(!S.dex.includes(ep.organ)) S.dex.push(ep.organ);
     S.progress=null; save(); sfx(1200,.4); react('happy');
     stage.innerHTML=`<div class="card dex-detail"><h2>🎉 탐험 완료!</h2>${st.summary.map(s=>{const c=Array.from(s)[0];return `<div>${art(c,28)} ${s.slice(c.length).trim()}</div>`}).join('')}
-      <p style="color:#e05a7a">📖 '위'가 도감에 등록되었어요! 다음 탐험지는 곧 열려요.</p>
+      <p style="color:#e05a7a">📖 도감에 새 친구가 생겼어요: ${CONTENT.organs.find(o=>o.id===ep.organ).name}! 다른 몸속 탐험도 해 볼까?</p>
       <div class="row"><button class="btn-sub" onclick="goDex('${ep.organ}')">📖 도감 보기</button>
       <button class="btn-ok" onclick="goMain()">🏠 처음으로</button></div></div>`;
     for(let i=0;i<20;i++){ const c=document.createElement('div'); c.className='flyin'; c.textContent=['⭐','🎈','✨'][i%3];
