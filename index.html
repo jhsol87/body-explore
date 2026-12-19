@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>내 몸속 탐험대</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{margin:0;height:100%;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#fff7ec;color:#4a3b52;overflow:hidden}
+  #app{height:100%;display:flex;flex-direction:column}
+  button{font-family:inherit;border:none;cursor:pointer;border-radius:24px;font-size:22px;font-weight:700;padding:16px 26px;min-height:70px;min-width:70px;box-shadow:0 6px 0 rgba(0,0,0,.15);transition:transform .1s}
+  button:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.15)}
+  .btn-main{background:#ff8fa3;color:#fff}
+  .btn-sub{background:#8fd3ff;color:#21445c}
+  .btn-ok{background:#7ed99b;color:#1f4d2c}
+  .btn-ghost{background:#fff;color:#7a6a80}
+  .btn-next{background:#ffcc4d;color:#5a3b00;font-size:34px;padding:12px 34px;animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{transform:scale(1.08)}}
+  .row{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}
+  .col{display:flex;flex-direction:column;gap:14px;align-items:center}
+  .screen{flex:1;display:flex;padding:16px;gap:20px;align-items:center;justify-content:center;overflow:auto}
+  h1{margin:0;font-size:36px;color:#e05a7a}
+  h2{margin:0;font-size:28px}
+  .card{background:#fff;border-radius:28px;padding:18px;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+  /* 캐릭터 */
+  .avatar{position:relative;width:calc(var(--h)*.75);height:var(--h);flex-shrink:0}
+  .avatar .body{position:absolute;bottom:0;left:0;width:100%;height:62%}
+  .avatar .face{position:absolute;top:0;left:50%;transform:translateX(-50%);width:62%;aspect-ratio:1;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.2);background:#ffe0c2;display:flex;align-items:center;justify-content:center;font-size:calc(var(--h)*.3);z-index:2}
+  .avatar.bounce{animation:bounce 1.6s infinite}
+  @keyframes bounce{50%{transform:translateY(-8px)}}
+  /* 기관 지도 */
+  .organs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .organ{background:#fff;border-radius:22px;padding:12px;text-align:center;font-size:18px;font-weight:700;min-width:110px;box-shadow:0 4px 0 rgba(0,0,0,.1)}
+  .organ .ic{font-size:46px;display:block}
+  .organ.locked{opacity:.45;filter:grayscale(1)}
+  .organ.open{outline:4px solid #ff8fa3;animation:pulse 1.6s infinite}
+  /* 에피소드 */
+  .ep{flex:1;display:flex;flex-direction:column;min-height:0}
+  .ep-top{display:flex;align-items:center;gap:12px;padding:8px 14px}
+  .ep-top button{min-height:56px;padding:8px 16px;font-size:20px}
+  .dots{display:flex;gap:8px;flex:1;justify-content:center}
+  .dots i{width:16px;height:16px;border-radius:50%;background:#e8dcd0}
+  .dots i.on{background:#ff8fa3}
+  .stage{flex:1;display:flex;align-items:center;justify-content:center;gap:18px;min-height:0;padding:0 14px;position:relative}
+  .talk{display:flex;align-items:flex-end;gap:12px;padding:6px 18px 14px}
+  .bubble{flex:1;background:#fff;border-radius:24px;padding:14px 20px;font-size:23px;font-weight:700;line-height:1.4;box-shadow:0 4px 12px rgba(0,0,0,.08);margin:0;min-height:64px}
+  .scene{height:100%;max-height:62vh;width:auto;max-width:58vw}
+  #stomach{transition:transform .6s cubic-bezier(.3,1.6,.5,1);transform-box:view-box}
+  .shake{animation:shake .5s}
+  @keyframes shake{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+  .foods{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .food{font-size:48px;background:#fff;border-radius:24px;width:96px;height:96px;padding:0}
+  .food.used{opacity:.3;pointer-events:none}
+  .choice{font-size:22px;min-width:200px;background:#fff;color:#4a3b52}
+  .choice .ic{font-size:44px;display:block}
+  .choice.right{background:#c9f5d5}.choice.wrong{background:#ffe1c4}
+  input[type=range]{width:320px;height:60px;accent-color:#ff8fa3}
+  .dex{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .dex-detail{max-width:560px;font-size:20px;line-height:1.6}
+  .hint{position:fixed;inset:0;background:rgba(255,247,236,.96);display:none;align-items:center;justify-content:center;flex-direction:column;font-size:26px;font-weight:700;z-index:99;text-align:center}
+  @media (orientation:portrait) and (max-width:700px){ .hint.show{display:flex} }
+  .loading{font-size:60px;animation:spin 1s linear infinite;display:inline-block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .preview{width:200px;height:200px;border-radius:24px;object-fit:cover;background:#eee}
+  .suits{display:flex;gap:12px}
+  .suit{width:64px;height:64px;border-radius:50%;padding:0;min-width:64px;min-height:64px}
+  .suit.sel{outline:5px solid #4a3b52}
+  .flyin{position:absolute;font-size:70px;transition:all 1.4s ease-in}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="hint show" id="rotateHint">📱↻<br>화면을 옆으로 돌려 주세요!<br><button class="btn-ghost" onclick="this.parentNode.classList.remove('show')">그냥 할래요</button></div>
+
+<script>
+/* =========================================================
+   1. 콘텐츠 데이터 (명세서 10.2: 코드와 분리된 콘텐츠 구조)
+   ========================================================= */
+const CONTENT = {
+  organs: [
+    { id:'stomach', name:'위', icon:'🫃', unlocked:true, episode:'ep_stomach_01',
+      location:'배의 왼쪽 위, 갈비뼈 바로 아래에 있어요.',
+      func:'먹은 음식을 잠시 모아 두고, 잘게 부수고 소화액과 섞어요.',
+      easy:'위는 쭉쭉 늘어나는 주머니예요. 음식이 들어오면 커지고, 꿀렁꿀렁 움직여서 음식을 죽처럼 만들어요.',
+      fun:'밥배와 디저트배는 따로 없어요! 모든 음식은 하나의 위로 들어가요.' },
+    { id:'mouth', name:'입과 식도', icon:'👄', unlocked:false },
+    { id:'small', name:'소장', icon:'🌀', unlocked:false },
+    { id:'large', name:'대장', icon:'🔁', unlocked:false },
+    { id:'heart', name:'심장', icon:'❤️', unlocked:false },
+    { id:'lung',  name:'폐', icon:'🫁', unlocked:false },
+    { id:'brain', name:'뇌', icon:'🧠', unlocked:false },
+    { id:'bone',  name:'뼈와 근육', icon:'🦴', unlocked:false }
+  ],
+  episodes: {
+    ep_stomach_01: {
+      id:'ep_stomach_01', title:'밥배와 디저트배는 정말 따로 있을까?', organ:'stomach',
+      goals:['위는 하나','음식이 위로 가는 길','위는 늘어난다','소화의 시작','배부름 신호'],
+      steps:[
+        { type:'choice', say:'밥을 배부르게 먹었는데 케이크가 먹고 싶어! 밥배와 디저트배는 정말 따로 있을까?',
+          options:[{ic:'✌️',t:'배가 두 개!'},{ic:'☝️',t:'배는 하나!'},{ic:'🤔',t:'잘 모르겠어'}],
+          after:'좋아! 몸속으로 들어가서 직접 확인해 보자!' },
+        { type:'intro', say:'작아져라, 얍! 탐험 캡슐을 타고 입으로 들어가자!',
+          lines:['음식은 입으로 들어가요.','식도라는 길을 따라 내려가요.','도착! 여기는 위예요. 소화가 시작되는 곳이야!'] },
+        { type:'feed', say:'음식을 눌러서 위에 넣어 보자! 디저트는 다른 곳으로 갈까?',
+          foods:[{ic:'🍚',n:'밥'},{ic:'🍖',n:'고기'},{ic:'🍎',n:'사과'},{ic:'🍦',n:'아이스크림'},{ic:'🍰',n:'케이크'}],
+          done:'봤지? 밥도 케이크도 모두 같은 위로 들어갔어! 위는 하나뿐이야.' },
+        { type:'slider', say:'막대를 밀어서 음식을 더 먹어 보자. 위가 어떻게 될까?',
+          levels:['위가 조금 늘어났어요.','위가 쭉쭉 늘어나요!','배가 불러요. 이제 그만 먹으라는 신호예요.','너무 많이 먹었어요! 배가 아프고 불편해요. 😣'],
+          done:'위는 늘어나지만 한계가 있어. 배부르면 그만 먹는 게 좋아!' },
+        { type:'digest', say:'위를 눌러서 꿀렁꿀렁 움직여 보자!',
+          taps:['소화액이 나와서 음식과 섞여요.','음식이 잘게 잘게 부서져요.','음식이 죽처럼 되었어요!'],
+          done:'이제 음식이 소장으로 가요. 소장에서 영양분을 쏙쏙 흡수해요!' },
+        { type:'quiz', say:'탐험 확인! 알맞은 그림을 골라 보자.',
+          qs:[
+            { q:'밥배와 디저트배는 따로 있을까?', opts:[{ic:'☝️',t:'위는 하나',ok:true},{ic:'✌️',t:'위가 두 개'}],
+              why:'밥도 디저트도 모두 하나의 위로 들어가요.' },
+            { q:'음식은 입에서 어디로 갈까?', opts:[{ic:'🫁',t:'폐'},{ic:'🫃',t:'식도를 지나 위',ok:true}],
+              why:'음식은 식도라는 길을 지나 위로 가요.' },
+            { q:'위에서 음식은 어떻게 될까?', opts:[{ic:'🥣',t:'잘게 부서져요',ok:true},{ic:'🧊',t:'그대로 있어요'}],
+              why:'위는 음식을 소화액과 섞어 잘게 부숴요.' }
+          ] },
+        { type:'complete', say:'탐험 성공! 오늘 배운 것을 도감에 기록했어!',
+          summary:['🫃 위는 하나예요.','👄 음식은 입 → 식도 → 위로 가요.','🎈 위는 늘어나지만 한계가 있어요.','🥣 위에서 소화가 시작돼요.','🌀 영양분은 소장에서 흡수돼요.'] }
+      ]
+    }
+  },
+  presets:['😀','🧒','👧','👦','🐻'],
+  suits:['#ff8fa3','#8fd3ff','#7ed99b','#ffcc4d']
+};
+
+/* =========================================================
+   2. 저장소 (10.1 로컬 저장 / 11.3 손상 시 초기화)
+   ========================================================= */
+const KEY='bodyExplorer.v1';
+const defaultState=()=>({character:null,progress:null,completed:[],dex:[],seenIntro:false,sound:true});
+function load(){
+  try{ const d=JSON.parse(localStorage.getItem(KEY)); if(d&&typeof d==='object') return Object.assign(defaultState(),d); }
+  catch(e){ console.warn('저장 데이터 손상 → 초기화'); }
+  return defaultState();
+}
+let S=load();
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){ console.warn('저장 실패',e); } }
+
+/* =========================================================
+   3. 사운드 (9.3 — 소리 없이도 진행 가능, 자막 항상 표시)
+   ========================================================= */
+function speak(t){
+  if(!S.sound||!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t.replace(/[^\p{L}\p{N}\s.,!?]/gu,''));
+  u.lang='ko-KR'; u.rate=.95; u.pitch=1.25; speechSynthesis.speak(u);
+}
+let actx;
+function sfx(f=600,d=.15){
+  if(!S.sound) return;
+  try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(),g=actx.createGain();
+    o.frequency.setValueAtTime(f,actx.currentTime); o.frequency.exponentialRampToValueAtTime(f*1.8,actx.currentTime+d);
+    g.gain.setValueAtTime(.2,actx.currentTime); g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);
+    o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime+d);
+  }catch(e){}
+}
+
+/* =========================================================
+   4. 캐릭터 (4장 — 얼굴/몸 분리 에셋)
+   ========================================================= */
+const app=document.getElementById('app');
+function avatar(h=160,bounce=true){
+  const c=S.character||{emoji:'🙂',suit:CONTENT.suits[0]};
+  const face=c.face?`<img class="face" src="${c.face}" alt="내 캐릭터">`:`<div class="face">${c.emoji||'🙂'}</div>`;
+  return `<div class="avatar ${bounce?'bounce':''}" style="--h:${h}px">${face}
+  <svg class="body" viewBox="0 0 100 100">
+    <rect x="42" y="68" width="7" height="30" rx="3.5" fill="#5b6c8f"/><rect x="52" y="68" width="7" height="30" rx="3.5" fill="#5b6c8f"/>
+    <rect x="16" y="14" width="10" height="38" rx="5" fill="${c.suit}" transform="rotate(18 21 14)"/>
+    <rect x="74" y="14" width="10" height="38" rx="5" fill="${c.suit}" transform="rotate(-18 79 14)"/>
+    <rect x="26" y="6" width="48" height="66" rx="20" fill="${c.suit}"/>
+    <circle cx="50" cy="36" r="9" fill="#fff" opacity=".85"/><text x="50" y="40" font-size="11" text-anchor="middle">🔍</text>
+  </svg></div>`;
+}
+
+/* 사진 → 2D 만화 캐릭터 변환
+   ※ 현재는 브라우저 안에서만 처리(서버 전송 없음). 
+     실제 AI 이미지 생성 서비스로 교체 시 이 함수만 바꾸면 됩니다. */
+async function generateCharacter(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url;});
+    const s=256,cv=document.createElement('canvas');cv.width=cv.height=s;
+    const ctx=cv.getContext('2d');
+    const m=Math.min(img.width,img.height);
+    ctx.filter='saturate(1.5) contrast(1.15) brightness(1.08) blur(1px)';
+    ctx.drawImage(img,(img.width-m)/2,(img.height-m)/2*0.6,m,m,0,0,s,s);
+    ctx.filter='none';
+    const d=ctx.getImageData(0,0,s,s),p=d.data,step=42;          // 색 단순화(포스터화) → 만화 느낌
+    for(let i=0;i<p.length;i+=4){ for(let k=0;k<3;k++) p[i+k]=Math.min(255,Math.round(p[i+k]/step)*step+12); }
+    ctx.putImageData(d,0,0);
+    ctx.globalCompositeOperation='destination-in';                 // 배경 제거(원형 마스크)
+    ctx.beginPath();ctx.arc(s/2,s/2,s/2-2,0,Math.PI*2);ctx.fill();
+    return cv.toDataURL('image/png');
+  } finally { URL.revokeObjectURL(url); }                          // 4.5 원본 사진은 보관하지 않음
+}
+
+/* =========================================================
+   5. 화면: 메인 (3.2)
+   ========================================================= */
+function goMain(){
+  speechSynthesis?.cancel();
+  if(!S.character) return goCreate();
+  const prog=S.progress?`<button class="btn-ok" onclick="resumeEpisode()">▶ 이어서 탐험하기</button>`:'';
+  app.innerHTML=`<div class="screen">
+    <div class="col">${avatar(220)}
+      <button class="btn-ghost" onclick="goCreate()">🎨 캐릭터 바꾸기</button></div>
+    <div class="col">
+      <h1>내 몸속 탐험대</h1>${prog}
+      <div class="organs">${CONTENT.organs.map(o=>{
+        const done=S.completed.includes(o.episode);
+        return `<div class="organ ${o.unlocked?(done?'':'open'):'locked'}" onclick="${o.unlocked?`startEpisode('${o.episode}')`:`say0('${o.name} 탐험은 곧 열려요!')`}">
+          <span class="ic">${o.unlocked?o.icon:'🔒'}</span>${o.name}${done?' ⭐':''}</div>`}).join('')}</div>
+      <div class="row">
+        <button class="btn-sub" onclick="goDex()">📖 탐험 도감</button>
+        <button class="btn-ghost" onclick="toggleSound()">${S.sound?'🔊':'🔇'}</button>
+        <button class="btn-ghost" onclick="resetAll()">⚙️</button>
+      </div>
+    </div></div>`;
+}
+function say0(t){ speak(t); sfx(300); }
+function toggleSound(){ S.sound=!S.sound; save(); goMain(); }
+function resetAll(){ if(confirm('보호자 확인: 모든 기록과 캐릭터를 지울까요?')){ localStorage.removeItem(KEY); S=defaultState(); goMain(); } }
+
+/* =========================================================
+   6. 화면: 캐릭터 만들기 (4.1~4.3)
+   ========================================================= */
+let draft=null;
+function goCreate(){
+  draft={...(S.character||{emoji:'😀',suit:CONTENT.suits[0]})};
+  app.innerHTML=`<div class="screen">
+    <div class="col card">
+      <h2>📷 얼굴 사진으로 만들기</h2>
+      <img id="prev" class="preview" alt="">
+      <label class="btn-sub" style="border-radius:24px;padding:16px 26px;font-weight:700;font-size:22px;cursor:pointer">
+        사진 고르기<input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden></label>
+      <button class="btn-main" id="gen" disabled>✨ 캐릭터 만들기</button>
+      <small style="max-width:260px;text-align:center">보호자 안내: 사진은 이 기기 안에서만 변환되며 원본은 저장하지 않아요.</small>
+    </div>
+    <div class="col card">
+      <div id="av">${avatarDraft()}</div>
+      <div class="row">${CONTENT.presets.map(e=>`<button class="btn-ghost" style="font-size:34px;padding:6px" onclick="pickPreset('${e}')">${e}</button>`).join('')}</div>
+      <div class="suits">${CONTENT.suits.map(c=>`<button class="suit ${draft.suit===c?'sel':''}" style="background:${c}" onclick="pickSuit('${c}',this)"></button>`).join('')}</div>
+      <button class="btn-ok" onclick="saveChar()">✅ 이 캐릭터로 탐험!</button>
+    </div></div>`;
+  const file=document.getElementById('file'),gen=document.getElementById('gen'),prev=document.getElementById('prev');
+  let picked=null;
+  file.onchange=()=>{ picked=file.files[0]; if(!picked) return;
+    if(prev.src) URL.revokeObjectURL(prev.src);
+    prev.src=URL.createObjectURL(picked); gen.disabled=false; };
+  gen.onclick=async()=>{
+    gen.innerHTML='<span class="loading">🌀</span>'; gen.disabled=true;
+    try{ draft.face=await generateCharacter(picked); refreshDraft(); sfx(800); speak('짠! 캐릭터가 만들어졌어!'); gen.textContent='✨ 다시 만들기'; }
+    catch(e){ alert('사진을 바꾸지 못했어요. 다른 사진으로 다시 해 볼까요?'); gen.textContent='✨ 다시 시도'; }
+    gen.disabled=false;
+  };
+}
+function avatarDraft(){ const o=S.character; S.character=draft; const h=avatar(200); S.character=o; return h; }
+function refreshDraft(){ document.getElementById('av').innerHTML=avatarDraft(); }
+function pickPreset(e){ draft.emoji=e; delete draft.face; refreshDraft(); sfx(500); }
+function pickSuit(c,el){ draft.suit=c; document.querySelectorAll('.suit').forEach(b=>b.classList.remove('sel')); el.classList.add('sel'); refreshDraft(); }
+function saveChar(){ S.character=draft; save(); sfx(900); goMain(); }
+
+/* =========================================================
+   7. 화면: 도감 (8장)
+   ========================================================= */
+function goDex(sel){
+  const o=sel&&CONTENT.organs.find(x=>x.id===sel);
+  app.innerHTML=`<div class="screen"><div class="col">
+    <h2>📖 탐험 도감</h2>
+    ${o?`<div class="card dex-detail"><h2>${o.icon} ${o.name}</h2>
+      <p>📍 <b>위치</b> ${o.location}</p><p>⚙️ <b>하는 일</b> ${o.func}</p>
+      <p>💬 ${o.easy}</p><p>💡 ${o.fun}</p>
+      <div class="row"><button class="btn-sub" onclick="startEpisode('${o.episode}')">🔁 다시 탐험</button>
+      <button class="btn-ghost" onclick="speak(\`${o.easy}\`)">🔊 듣기</button></div></div>`:''}
+    <div class="dex">${CONTENT.organs.map(x=>{const got=S.dex.includes(x.id);
+      return `<div class="organ ${got?'':'locked'}" onclick="${got?`goDex('${x.id}')`:''}"><span class="ic">${got?x.icon:'❔'}</span>${got?x.name:'???'}</div>`}).join('')}</div>
+    <button class="btn-ghost" onclick="goMain()">🏠 처음으로</button></div></div>`;
+  if(o) speak(o.name+'. '+o.easy);
+}
+
+/* =========================================================
+   8. 에피소드 엔진 (6.1 학습 구조 / 6.3 오답 처리)
+   ========================================================= */
+function startEpisode(id){ S.progress={ep:id,step:0}; save(); renderStep(); }
+function resumeEpisode(){ renderStep(); }
+function curEp(){ return CONTENT.episodes[S.progress.ep]; }
+function renderStep(){
+  const ep=curEp(), st=ep.steps[S.progress.step]; save();
+  app.innerHTML=`<div class="ep">
+    <div class="ep-top"><button class="btn-ghost" onclick="goMain()">🏠</button>
+      <div class="dots">${ep.steps.map((_,i)=>`<i class="${i<=S.progress.step?'on':''}"></i>`).join('')}</div>
+      <button class="btn-ghost" onclick="speak(document.getElementById('bubble').textContent)">🔊</button></div>
+    <div class="stage" id="stage"></div>
+    <div class="talk">${avatar(110)}<p class="bubble" id="bubble"></p></div></div>`;
+  say(st.say);
+  STEPS[st.type](st,document.getElementById('stage'));
+}
+function say(t){ const b=document.getElementById('bubble'); if(b) b.textContent=t; speak(t); }
+function next(){ S.progress.step++; renderStep(); }
+function showNext(label='▶'){
+  const s=document.getElementById('stage');
+  if(s.querySelector('.btn-next')) return;
+  const b=document.createElement('button'); b.className='btn-next'; b.textContent=label; b.onclick=next;
+  b.style.cssText='position:absolute;right:20px;bottom:10px'; s.appendChild(b);
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* 몸속 장면 SVG (입-식도-위-소장) */
+function bodySVG(){
+  return `<svg class="scene" viewBox="0 0 400 320">
+    <ellipse cx="200" cy="18" rx="34" ry="14" fill="#e86a7f"/><ellipse cx="200" cy="18" rx="22" ry="6" fill="#9c2f45"/>
+    <path d="M200 26 C200 70 192 95 186 122" stroke="#f7b3bb" stroke-width="26" fill="none" stroke-linecap="round"/>
+    <path id="eso" d="M200 26 C200 70 192 95 186 122" stroke="#e98f9b" stroke-width="3" stroke-dasharray="6 8" fill="none"/>
+    <g id="intestine" opacity=".9">
+      <path d="M232 222 C250 240 210 250 190 245 C150 238 140 262 170 270 C210 280 250 268 255 290 C258 305 210 310 180 302 C150 296 140 280 150 270"
+        stroke="#ffd08a" stroke-width="18" fill="none" stroke-linecap="round"/>
+    </g>
+    <g id="stomach" style="transform-origin:205px 170px">
+      <path id="stomachShape" d="M182 118 C148 122 136 168 158 198 C182 230 248 232 266 198 C282 168 262 152 244 160 C222 170 208 150 214 124 Z"
+        fill="#ff9aa8" stroke="#e06b7e" stroke-width="5"/>
+      <circle cx="176" cy="150" r="5" fill="#fff" opacity=".6"/>
+      <g id="foodLayer"></g>
+    </g>
+    <g id="fx"></g>
+    <text x="300" y="175" font-size="18" fill="#c0526a" font-weight="700">위</text>
+    <text x="270" y="300" font-size="16" fill="#b07a2a" font-weight="700">소장</text>
+  </svg>`;
+}
+function svgEl(tag,attrs){ const e=document.createElementNS('http://www.w3.org/2000/svg',tag); for(const k in attrs) e.setAttribute(k,attrs[k]); return e; }
+/* 입 → 식도 → 위 경로를 따라 이동 */
+function travel(el,tx,ty,ms=1400){
+  const eso=document.getElementById('eso'),L=eso.getTotalLength(),t0=performance.now();
+  return new Promise(res=>{ (function f(now){
+    const k=Math.min(1,(now-t0)/ms);
+    let x,y; if(k<.7){ const p=eso.getPointAtLength(L*k/.7); x=p.x;y=p.y; }
+    else{ const p=eso.getPointAtLength(L),q=(k-.7)/.3; x=p.x+(tx-p.x)*q; y=p.y+(ty-p.y)*q; }
+    el.setAttribute('x',x); el.setAttribute('y',y);
+    k<1?requestAnimationFrame(f):res(); })(t0); });
+}
+
+const STEPS={
+  /* STEP 1 호기심 유발 — 선택과 무관하게 진행 */
+  choice(st,stage){
+    stage.innerHTML=`<div class="row">${st.options.map(o=>`<button class="choice"><span class="ic">${o.ic}</span>${o.t}</button>`).join('')}</div>`;
+    stage.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
+      stage.querySelectorAll('.choice').forEach(x=>x.style.opacity=.4); b.style.opacity=1; b.classList.add('right');
+      sfx(700); say(st.after); showNext(); });
+  },
+  /* STEP 2 탐험 시작 연출 — 건너뛰기 가능(반복 강제 X) */
+  async intro(st,stage){
+    stage.innerHTML=bodySVG();
+    const skip=document.createElement('button'); skip.className='btn-ghost'; skip.textContent='건너뛰기 ⏭';
+    skip.style.cssText='position:absolute;right:20px;top:0'; skip.onclick=()=>{S.seenIntro=true;next();};
+    stage.appendChild(skip);
+    const cap=svgEl('text',{x:200,y:-20,'font-size':34,'text-anchor':'middle'}); cap.textContent='🛸';
+    document.getElementById('fx').appendChild(cap);
+    await wait(1500); if(!cap.isConnected) return;
+    say(st.lines[0]); await travel(cap,200,26,700);
+    say(st.lines[1]); await travel(cap,205,175,2600); if(!cap.isConnected) return;
+    sfx(900); say(st.lines[2]); S.seenIntro=true; skip.remove(); showNext();
+  },
+  /* STEP 3·4 음식 실험 — 모든 음식은 하나의 위로, 위가 늘어남 */
+  feed(st,stage){
+    stage.innerHTML=bodySVG()+`<div class="foods">${st.foods.map((f,i)=>`<button class="food" data-i="${i}">${f.ic}</button>`).join('')}</div>`;
+    const layer=document.getElementById('foodLayer'),stom=document.getElementById('stomach');
+    let n=0;
+    stage.querySelectorAll('.food').forEach(b=>b.onclick=async()=>{
+      const f=st.foods[b.dataset.i]; b.classList.add('used'); sfx(500+n*80);
+      say(`${f.n}${/[가-힣]$/.test(f.n)&&((f.n.charCodeAt(f.n.length-1)-44032)%28)?'은':'는'} 어디로 갈까?`);
+      const t=svgEl('text',{'font-size':28,'text-anchor':'middle'}); t.textContent=f.ic; layer.appendChild(t);
+      await travel(t,175+Math.random()*70,165+Math.random()*40);
+      n++; stom.style.transform=`scale(${1+n*.07})`;
+      say(`${f.n}도 위로 쏙! 위가 조금 커졌어.`);
+      if(n===st.foods.length){ await wait(1500); stom.classList.add('shake'); say(st.done); showNext(); }
+    });
+  },
+  /* STEP 4 위의 크기 변화 — 슬라이더 조작, 한계와 배부름 신호 */
+  slider(st,stage){
+    stage.innerHTML=bodySVG()+`<div class="col"><div id="face" style="font-size:80px">🙂</div>
+      <input type="range" min="0" max="3" step="1" value="0" id="sl"><div style="font-size:40px">🍚 ➜ 🍚🍚🍚🍚</div></div>`;
+    const stom=document.getElementById('stomach'),shape=document.getElementById('stomachShape'),face=document.getElementById('face');
+    stom.style.transform='scale(1.15)'; let max=0;
+    const faces=['🙂','😋','😌','😣'],cols=['#ff9aa8','#ff8a9b','#ff7a90','#e85a72'];
+    document.getElementById('sl').oninput=e=>{
+      const v=+e.target.value; max=Math.max(max,v);
+      stom.style.transform=`scale(${1.15+v*.14})`; shape.setAttribute('fill',cols[v]); face.textContent=faces[v];
+      sfx(300+v*150); say(st.levels[v]);
+      if(max===3) setTimeout(()=>{ say(st.done); showNext(); },2200);
+    };
+  },
+  /* STEP 5 소화 과정 — 위를 눌러 섞기 → 소장으로 이동, 영양분 흡수 */
+  digest(st,stage){
+    stage.innerHTML=bodySVG()+`<div class="col"><button class="btn-main" id="mix" style="font-size:28px">🤲 꿀렁꿀렁!</button><div id="cnt" style="font-size:30px">⚪⚪⚪</div></div>`;
+    const layer=document.getElementById('foodLayer'),stom=document.getElementById('stomach'),fx=document.getElementById('fx');
+    ['🍚','🍖','🍎','🍦','🍰'].forEach((ic,i)=>{ const t=svgEl('text',{x:172+i*16,y:172+(i%2)*22,'font-size':26,'text-anchor':'middle'}); t.textContent=ic; t.style.transition='all .8s'; layer.appendChild(t); });
+    stom.style.transform='scale(1.35)'; let k=0;
+    const doMix=async()=>{
+      if(k>=3) return;
+      stom.classList.remove('shake'); void stom.offsetWidth; stom.classList.add('shake'); sfx(250,.3);
+      say(st.taps[k]); k++;
+      document.getElementById('cnt').textContent='🟢'.repeat(k)+'⚪'.repeat(3-k);
+      if(k===1) for(let i=0;i<8;i++){ layer.appendChild(svgEl('circle',{cx:165+Math.random()*80,cy:150+Math.random()*50,r:5,fill:'#9be2ff',opacity:.8})); }
+      layer.querySelectorAll('text').forEach(t=>{ t.setAttribute('font-size',26-k*7); t.style.opacity=1-k*.3; });
+      if(k===3){
+        document.getElementById('mix').disabled=true;
+        layer.innerHTML=''; document.getElementById('stomachShape').setAttribute('fill','#ffb894');
+        await wait(1600); say(st.done); stom.style.transform='scale(1)';
+        for(let i=0;i<10;i++){                       // 음식물 → 소장, 영양분 반짝
+          const d=svgEl('circle',{cx:232,cy:205,r:6,fill:'#ffa94d'}); d.style.transition='all 1.6s'; fx.appendChild(d);
+          await wait(160); d.setAttribute('cx',160+Math.random()*90); d.setAttribute('cy',250+Math.random()*50);
+          setTimeout(()=>{ d.setAttribute('fill','#fff36b'); d.setAttribute('r',3); d.setAttribute('cx',60+Math.random()*40); d.style.opacity=0; },1800);
+        }
+        sfx(1000); showNext();
+      }
+    };
+    document.getElementById('mix').onclick=doMix; stom.style.cursor='pointer'; stom.onclick=doMix;
+  },
+  /* STEP 6 최종 확인 — 오답도 막지 않고 설명 후 진행 */
+  quiz(st,stage){
+    let qi=0;
+    const show=()=>{
+      const q=st.qs[qi]; say(q.q);
+      stage.innerHTML=`<div class="col"><h2>${qi+1} / ${st.qs.length}</h2><div class="row">${q.opts.map((o,i)=>`<button class="choice" data-i="${i}"><span class="ic">${o.ic}</span>${o.t}</button>`).join('')}</div></div>`;
+      stage.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
+        const o=q.opts[b.dataset.i];
+        stage.querySelectorAll('.choice').forEach(x=>{ x.disabled=true; if(q.opts[x.dataset.i].ok) x.classList.add('right'); });
+        if(o.ok){ sfx(900); say('맞았어! '+q.why); } else { b.classList.add('wrong'); sfx(400); say('같이 볼까? '+q.why); }
+        const nb=document.createElement('button'); nb.className='btn-next'; nb.textContent='▶';
+        nb.style.cssText='position:absolute;right:20px;bottom:10px';
+        nb.onclick=()=>{ qi++; qi<st.qs.length?show():next(); }; stage.appendChild(nb);
+      });
+    }; show();
+  },
+  /* STEP 7 탐험 완료 — 요약, 도감 등록 */
+  complete(st,stage){
+    const ep=curEp();
+    if(!S.completed.includes(ep.id)) S.completed.push(ep.id);
+    if(!S.dex.includes(ep.organ)) S.dex.push(ep.organ);
+    S.progress=null; save(); sfx(1200,.4);
+    stage.innerHTML=`<div class="card dex-detail"><h2>🎉 탐험 완료!</h2>${st.summary.map(s=>`<div>${s}</div>`).join('')}
+      <p style="color:#e05a7a">📖 '위'가 도감에 등록되었어요! 다음 탐험지는 곧 열려요.</p>
+      <div class="row"><button class="btn-sub" onclick="goDex('${ep.organ}')">📖 도감 보기</button>
+      <button class="btn-ok" onclick="goMain()">🏠 처음으로</button></div></div>`;
+    for(let i=0;i<20;i++){ const c=document.createElement('div'); c.className='flyin'; c.textContent=['⭐','🎈','✨'][i%3];
+      c.style.left=Math.random()*90+'%'; c.style.top='-80px'; stage.appendChild(c);
+      setTimeout(()=>{ c.style.top=(60+Math.random()*30)+'%'; c.style.opacity=0; },50+i*60); }
+  }
+};
+
+/* 오류가 나도 게임이 멈추지 않도록 (11.3) */
+window.onerror=()=>{ try{ goMain(); }catch(e){} return true; };
+goMain();
+</script>
+</body>
+</html>
