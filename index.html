@@ -103,6 +103,8 @@
   @keyframes shr{0%{opacity:1;transform:scale(1)}60%{opacity:1;transform:scale(.7)}100%{opacity:0;transform:scale(0)}}
   .found{position:absolute;left:12px;top:8px;display:flex;gap:6px;z-index:8}.pop{animation:popin .4s}
   @keyframes popin{from{transform:scale(0)}}.btn-next{z-index:30}
+  .orbbig{animation:bob 2s ease-in-out infinite;display:flex;justify-content:center}
+  .snack{position:absolute;right:-20px;top:-8px;z-index:7;animation:bob 1.6s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -152,8 +154,10 @@ const CONTENT = {
   episodes: {
     ep_stomach_01: {
       id:'ep_stomach_01', title:'밥배와 디저트배는 정말 따로 있을까?', organ:'stomach',
+      teaser:'사과가 죽처럼 변했어! 죽은 어디로 갈까?',
       goals:['위는 하나','음식이 위로 가는 길','위는 늘어난다','소화의 시작','배부름 신호'],
       steps:[
+        {type:'talk',who:'orb',lines:['사과가 식도를 지나 위에 도착했어!', '위는 음식이 머무는 큰 주머니야. 사과가 어떻게 되는지 보자!'],say:'사과가 식도를 지나 위에 도착했어!'},
         { type:'choice', say:'밥을 배부르게 먹었는데 케이크가 먹고 싶어! 밥배와 디저트배는 정말 따로 있을까?',
           options:[{ic:'✌️',t:'배가 두 개!'},{ic:'☝️',t:'배는 하나!'},{ic:'🤔',t:'잘 모르겠어'}],
           after:'좋아! 몸속으로 들어가서 직접 확인해 보자!' },
@@ -193,12 +197,14 @@ const RV=(say,cards,done)=>({type:'reveal',say,cards:cards.map(([ic,t,d])=>({ic,
 const TP=(say,ic,btn,mode,msgs,done)=>({type:'tap',say,ic,btn,mode,msgs,done});
 const OR=(say,items,done)=>({type:'order',say,items:items.map(([ic,t])=>({ic,t})),done});
 const Q=(q,ok,bad,why)=>{ const a={ic:ok[0],t:ok[1],ok:true},b={ic:bad[0],t:bad[1]}; return {q,why,opts:Math.random()<.5?[a,b]:[b,a]}; };
+const TK=(who,lines)=>({type:'talk',who,lines,say:lines[0]});
 const SP=(x,y,ic,t,msgs,done,fx)=>({x,y,ic,t,msgs,done,fx});
 const SC=(say,theme,W,stops)=>({type:'scene',say,theme,W,stops});
 const QZ=qs=>({type:'quiz',say:'탐험 확인! 알맞은 그림을 골라 보자.',qs});
 const DONE=(say,summary)=>({type:'complete',say,summary});
 Object.assign(CONTENT.episodes,{
- ep_mouth_01:{id:'ep_mouth_01',title:'물구나무를 서도 음식이 내려갈까?',organ:'mouth',steps:[
+ ep_mouth_01:{id:'ep_mouth_01',title:'물구나무를 서도 음식이 내려갈까?',organ:'mouth',teaser:'사과가 꿀꺽! 식도를 지나 위로 내려갔어. 위에서는 무슨 일이 생길까?',steps:[
+  TK('orb',['나는 영양구슬! 사과 간식이 입으로 쏙 들어갔어.', '같이 따라가 보자! 입 안에서는 무슨 일이 생길까?']),
   CH('물구나무를 서서 물을 마셔도 꿀꺽 내려갈까?',['🙂','내려가요!'],['😣','안 내려가요'],['🤔','잘 모르겠어'],'좋아! 입과 식도를 탐험하며 확인해 보자!'),
   SC('몸이 아주 작아졌어! 입 속으로 출발!','mouth',2100,[SP(420,170,'🦷','이',['콰드득! 이가 음식을 씹어요.', '콰드득 콰드득! 잘게 부서져요!', '음식이 작은 조각이 됐어요!'],'이가 음식을 잘게 씹어 줘요.','chew'),
     SP(800,250,'👅','혀',['혀가 음식을 이리저리 굴려요.', '굴려서 삼키기 좋게 모아요!'],'혀가 음식을 굴려 줘요.','pulse'),
@@ -206,7 +212,8 @@ Object.assign(CONTENT.episodes,{
     SP(1550,210,'eso','식도',['꿀렁! 식도가 음식을 밀어요.', '꿀렁꿀렁! 아래로 쭉쭉~', '거꾸로 서도 꿀렁꿀렁 내려가요!'],'식도가 음식을 꿀렁꿀렁 위로 보내요.','squeeze')]),
   QZ([Q('음식을 잘게 씹어 주는 친구는?',['🦷','이'],['🫁','폐'],'이가 음식을 잘게 씹어 줘요.'),Q('음식을 위로 보내 주는 길은?',['eso','식도'],['🫁','폐'],'음식은 식도를 지나 위로 가요.')]),
   DONE('탐험 성공! 오늘 배운 것을 도감에 기록했어!',['🦷 이와 혀와 침이 음식을 부드럽게 만들어요.','eso 식도가 음식을 꿀렁꿀렁 밀어 줘요.','🫃 음식은 입 → 식도 → 위로 가요.'])]},
- ep_small_01:{id:'ep_small_01',title:'영양분은 어디로 갈까?',organ:'small',steps:[
+ ep_small_01:{id:'ep_small_01',title:'영양분은 어디로 갈까?',organ:'small',teaser:'영양구슬은 피를 타고 출발! 남은 찌꺼기는 대장으로 가요. 따라가 볼까?',steps:[
+  TK('orb',['사과가 죽처럼 변해서 소장으로 내려왔어.', '여기에 사과가 사라진 비밀이 있대!']),
   CH('소장은 길까, 짧을까?',['🧊','짧아요'],['🌀','아주 길어요'],['🤔','잘 모르겠어'],'소장으로 들어가서 직접 알아보자!'),
   SC('몸이 아주 작아졌어! 소장 속으로 출발!','small',2100,[SP(420,180,'🥣','죽처럼 된 음식',['위에서 음식이 내려와요!', '소장 안으로 들어와요.'],'음식이 소장으로 내려와요.','pulse'),
     SP(850,250,'🍎','영양분',['반짝! 영양분이 나와요.', '영양분이 소장 벽으로 쏙!', '쏙쏙! 영양분이 흡수돼요!'],'소장이 영양분을 흡수해요.','flash'),
@@ -214,35 +221,40 @@ Object.assign(CONTENT.episodes,{
     SP(1650,220,'🌀','구불구불 길',['소장은 아주 길어요!', '구불구불 접혀 있어요.'],'길어서 영양분을 많이 흡수해요.','squeeze')]),
   QZ([Q('영양분을 흡수하는 곳은?',['🌀','소장'],['🫁','폐'],'영양분은 소장에서 흡수해요.'),Q('영양분은 무엇을 타고 온몸으로 갈까?',['🩸','피'],['💨','바람'],'영양분은 피를 타고 가요.')]),
   DONE('탐험 성공! 소장 도감을 기록했어!',['🌀 소장은 아주 길어요.','🍎 음식에서 영양분을 흡수해요.','🩸 영양분은 피를 타고 온몸으로 가요.'])]},
- ep_large_01:{id:'ep_large_01',title:'먹고 남은 찌꺼기는 어디로 갈까?',organ:'large',steps:[
+ ep_large_01:{id:'ep_large_01',title:'먹고 남은 찌꺼기는 어디로 갈까?',organ:'large',teaser:'사과 여행은 끝났어! 그런데 영양구슬을 실은 피는 어디로 갔을까? 심장을 찾아가 보자!',steps:[
+  TK('orb',['소장을 지나고 남은 찌꺼기가 대장으로 왔어.', '여기서는 무슨 일이 생길까?']),
   CH('먹고 남은 찌꺼기는 어디로 갈까?',['🧊','그냥 사라져요'],['🔁','대장으로 가요'],['🤔','잘 모르겠어'],'대장으로 가서 확인해 보자!'),
   SC('몸이 아주 작아졌어! 대장 속으로 출발!','large',1800,[SP(420,190,'🥣','남은 찌꺼기',['소장에서 남은 찌꺼기가 와요.', '대장은 소장보다 굵어요!'],'대장은 굵고 짧은 길이에요.','pulse'),
     SP(850,150,'💧','물',['쭈욱~ 물을 흡수해요.', '물이 몸으로 돌아가요!'],'대장은 남은 물을 흡수해요.','squeeze'),
     SP(1250,240,'💩','똥',['찌꺼기가 점점 단단해져요.', '똥이 만들어졌어요!'],'남은 찌꺼기가 똥이 돼요.','pulse')]),
   QZ([Q('물을 흡수하고 똥을 만드는 곳은?',['🔁','대장'],['🧠','뇌'],'대장이 물을 흡수하고 똥을 만들어요.'),Q('똥은 무엇이 모여서 될까?',['🥣','먹고 남은 찌꺼기'],['🧊','얼음'],'먹고 남은 찌꺼기가 모여서 똥이 돼요.')]),
   DONE('탐험 성공! 대장 도감을 기록했어!',['🔁 대장은 굵고 짧은 길이에요.','💧 대장이 남은 물을 흡수해요.','💩 찌꺼기는 똥이 되어 나와요.'])]},
- ep_heart_01:{id:'ep_heart_01',title:'달리면 심장은 어떻게 될까?',organ:'heart',steps:[
+ ep_heart_01:{id:'ep_heart_01',title:'달리면 심장은 어떻게 될까?',organ:'heart',teaser:'피는 산소도 받아야 해. 숨 쉬는 폐로 가 볼까?',steps:[
+  TK('orb',['나는 영양분을 싣고 피를 타고 왔어!', '심장이 쿵쿵 피를 어떻게 보내는지 보러 가자!']),
   CH('달리기를 하면 심장은 어떻게 될까?',['🙂','천천히 뛰어요'],['❤️','더 빨리 뛰어요'],['🤔','잘 모르겠어'],'심장 소리를 직접 느껴 보자!'),
   SC('몸이 아주 작아졌어! 심장 속으로 출발!','heart',1700,[SP(420,200,'❤️','심장',['쿵! 심장이 힘껏 짜요.', '쿵쿵! 피가 쭉 나가요.', '쿵쿵쿵! 쉬지 않고 뛰어요.', '쿵쿵쿵쿵! 잘 때도 뛰어요!'],'심장은 쉬지 않고 피를 보내는 펌프예요.','pulse'),
     SP(850,150,'🩸','피',['피가 쌩쌩 달려요!', '온몸으로 출발!'],'피가 온몸으로 흘러가요.','pulse'),
     SP(1250,240,'💨','산소',['폐에서 온 산소예요!', '피가 산소를 싣고 가요.'],'피는 산소도 싣고 가요.','flash')]),
   QZ([Q('피를 온몸으로 보내는 펌프는?',['❤️','심장'],['🫁','폐'],'심장이 피를 온몸으로 보내요.'),Q('달리면 심장은?',['❤️','더 빨리 뛰어요'],['🧊','멈춰요'],'달리면 심장이 더 빨리 뛰어요.')]),
   DONE('탐험 성공! 심장 도감을 기록했어!',['❤️ 심장은 쉬지 않고 뛰어요.','🩸 피를 온몸으로 보내요.','💨 피는 산소도 싣고 가요.'])]},
- ep_lung_01:{id:'ep_lung_01',title:'숨을 쉬면 몸속에서 무슨 일이?',organ:'lung',steps:[
+ ep_lung_01:{id:'ep_lung_01',title:'숨을 쉬면 몸속에서 무슨 일이?',organ:'lung',teaser:'영양분과 산소가 출발했어! 몸의 대장님이 기다리고 있어.',steps:[
+  TK('orb',['피 택배는 산소가 필요해!', '숨 쉬는 바람 길, 폐로 가 보자!']),
   CH('숨을 들이마시면 가슴 속은 어떻게 될까?',['💨','공기가 들어와요'],['🧊','아무 일도 없어요'],['🤔','잘 모르겠어'],'폐 속으로 들어가 보자!'),
   SC('몸이 아주 작아졌어! 폐 속으로 출발!','lung',1700,[SP(420,170,'💨','공기',['후~ 공기가 들어와요!', '공기가 폐로 쏙!'],'숨 쉬면 공기가 폐로 가요.','pulse'),
     SP(850,230,'🫁','폐',['후~ 폐가 커져요!', '후~ 폐가 작아져요!', '다시 커져요!', '다시 작아져요!'],'숨 쉴 때 폐가 커졌다 작아져요.','breathe'),
     SP(1250,150,'🩸','피',['산소가 피로 쏙!', '피가 산소를 싣고 가요.'],'폐에서 산소가 피로 들어가요.','flash')]),
   QZ([Q('숨 쉴 때 공기가 가는 곳은?',['🫁','폐'],['🫃','위'],'공기는 폐로 가요.'),Q('숨을 들이마시면 폐는?',['💨','커져요'],['🧊','얼어요'],'숨을 들이마시면 폐가 커져요.')]),
   DONE('탐험 성공! 폐 도감을 기록했어!',['🫁 폐는 가슴 속에 두 개 있어요.','💨 숨을 쉬면 공기가 폐로 가요.','🩸 산소가 피로 들어가요.'])]},
- ep_brain_01:{id:'ep_brain_01',title:'생각은 어디에서 할까?',organ:'brain',steps:[
+ ep_brain_01:{id:'ep_brain_01',title:'생각은 어디에서 할까?',organ:'brain',teaser:'대장님이 명령을 내려! 몸이 움직이는 비밀은 뼈와 근육에 있어.',steps:[
+  TK('orb',['영양분과 산소가 도착하면 뇌가 일을 시작해!', '몸의 대장님을 만나러 가자!']),
   CH('내 몸에서 생각하는 곳은 어디일까?',['🧠','머리 속 뇌'],['🫃','배 속 위'],['🤔','잘 모르겠어'],'머리 속 뇌를 탐험해 보자!'),
   SC('몸이 아주 작아졌어! 뇌 속으로 출발!','brain',1700,[SP(420,180,'👀','보는 신호',['번쩍! 눈이 본 것이 와요.', '뇌가 알아봐요!'],'눈과 귀가 느낀 것을 뇌가 알아봐요.','flash'),
     SP(850,230,'🧠','생각',['번쩍! 생각하는 중!', '기억도 꺼내요!'],'뇌는 생각하고 기억해요.','flash'),
     SP(1250,160,'💪','명령',['뇌가 손에게 명령해요!', '몸이 움직여요!'],'뇌가 몸에게 명령을 보내요.','flash')]),
   QZ([Q('생각하고 기억하는 곳은?',['🧠','뇌'],['🦴','뼈'],'뇌가 생각하고 기억해요.'),Q('몸을 움직이라고 명령하는 곳은?',['🧠','뇌'],['🫃','위'],'뇌가 몸에 명령을 보내요.')]),
   DONE('탐험 성공! 뇌 도감을 기록했어!',['🧠 뇌는 생각하고 기억해요.','👀 보고 들은 것을 알아봐요.','💪 몸에 움직이라고 명령해요.'])]},
- ep_bone_01:{id:'ep_bone_01',title:'뼈와 근육은 어떻게 몸을 움직일까?',organ:'bone',steps:[
+ ep_bone_01:{id:'ep_bone_01',title:'뼈와 근육은 어떻게 몸을 움직일까?',organ:'bone',teaser:'사라진 사과의 비밀을 모두 찾았어! 박사님께 돌아가서 알려 주자!',steps:[
+  TK('orb',['이제 마지막이야! 사과의 힘이 모이는 곳이야.', '뼈와 근육이 어떻게 힘을 내는지 보러 가자!']),
   CH('뼈가 없으면 우리 몸은 어떻게 될까?',['🙂','똑바로 서요'],['😌','흐물흐물해요'],['🤔','잘 모르겠어'],'뼈와 근육을 만나 보자!'),
   SC('몸이 아주 작아졌어! 팔 속으로 출발!','bone',1700,[SP(420,190,'🦴','뼈',['단단! 뼈가 몸을 받쳐요.', '몸의 모양을 지켜 줘요.'],'뼈는 단단해서 몸의 모양을 지켜요.','pulse'),
     SP(850,170,'💪','근육',['근육이 줄어들어요!', '뼈가 당겨져요!', '힘을 풀면 쭉 늘어나요.'],'근육이 뼈를 당겨서 몸이 움직여요.','squeeze'),
@@ -251,6 +263,8 @@ Object.assign(CONTENT.episodes,{
   DONE('탐험 성공! 뼈와 근육 도감을 기록했어!',['🦴 뼈는 몸의 모양을 지켜요.','💪 근육이 뼈를 움직여요.','🧠 뇌가 근육에게 명령해요.'])]}
 });
 
+const ORDER=['mouth','stomach','small','large','heart','lung','brain','bone'];
+CONTENT.organs.sort((a,b)=>ORDER.indexOf(a.id)-ORDER.indexOf(b.id));
 const PK='bodyExplorer.profiles',KEY0='bodyExplorer.v1';
 let P=(()=>{ try{ const d=JSON.parse(localStorage.getItem(PK)); if(d&&d.list&&d.list.length) return d; }catch(e){} return {list:['p1'],cur:'p1'}; })();
 const keyOf=id=>id==='p1'?KEY0:KEY0+'.'+id;
@@ -309,7 +323,7 @@ const ART={
 '🔁':tube('M12 52V14H52V48H24V28H40','#c9a27a'),
 '❤️':'<path d="M32 56C6 38 6 12 22 12 28 12 32 18 32 20 32 18 36 12 42 12 58 12 58 38 32 56Z" fill="#ff6b81"/>',
 '🧠':'<path d="M32 10C24 4 10 8 10 22 4 28 8 40 16 42 18 54 30 56 32 50 34 56 46 54 48 42 56 40 60 28 54 22 54 8 40 4 32 10Z" fill="#ffb6d0"/><path d="M32 12V50" fill="none"/>',
-'🦴':'<g transform="rotate(-40 32 32)"><circle cx="12" cy="25" r="7" fill="#fff7ee"/><circle cx="12" cy="39" r="7" fill="#fff7ee"/><circle cx="52" cy="25" r="7" fill="#fff7ee"/><circle cx="52" cy="39" r="7" fill="#fff7ee"/><rect x="12" y="26" width="40" height="12" fill="#fff7ee" stroke="none"/></g>',
+'🦴':'<g transform="rotate(-40 32 32)"><circle cx="12" cy="25" r="7" fill="#f3dcb8"/><circle cx="12" cy="39" r="7" fill="#f3dcb8"/><circle cx="52" cy="25" r="7" fill="#f3dcb8"/><circle cx="52" cy="39" r="7" fill="#f3dcb8"/><rect x="12" y="26" width="40" height="12" fill="#f3dcb8" stroke="none"/></g>',
 '🔒':'<rect x="12" y="28" width="40" height="28" rx="8" fill="#c9bfd0"/><path d="M20 28V20Q20 8 32 8T44 20V28" fill="none"/>',
 '🙂':FC+EY+'<path d="M22 38Q32 46 42 38" fill="none"/>',
 '😋':FC+EY+'<path d="M20 36Q32 52 44 36Z" fill="#ff8fa3"/>',
@@ -326,6 +340,8 @@ const ART={
 '⚡':'<path d="M36 4L12 36H28L24 60 52 24H36Z" fill="#ffe08a"/>',
 '💪':'<path d="M8 42Q12 22 26 22L34 8 44 12 40 26Q56 26 56 42 56 56 36 56 16 58 8 42Z" fill="#ffd0a8"/><path d="M26 40Q34 32 42 40" fill="none"/>',
 '👀':'<ellipse cx="32" cy="32" rx="26" ry="16" fill="#fff"/><circle cx="32" cy="32" r="9" fill="#5b4466"/><circle cx="35" cy="29" r="3" fill="#fff" stroke="none"/>',
+'doc':'<circle cx="32" cy="28" r="24" fill="#e8e8f4"/><circle cx="32" cy="34" r="19" fill="#ffe0c2"/><circle cx="25" cy="33" r="6" fill="#fff"/><circle cx="39" cy="33" r="6" fill="#fff"/><path d="M31 33H33" fill="none"/><circle cx="25" cy="33" r="1.8" fill="#5b4466" stroke="none"/><circle cx="39" cy="33" r="1.8" fill="#5b4466" stroke="none"/><path d="M27 44Q32 48 37 44" fill="none"/><path d="M10 62Q32 48 54 62Z" fill="#fff"/>',
+'orb':'<circle cx="32" cy="32" r="24" fill="#ffe08a"/><circle cx="23" cy="23" r="6" fill="#fff" opacity=".7" stroke="none"/><circle cx="25" cy="35" r="2.5" fill="#5b4466" stroke="none"/><circle cx="39" cy="35" r="2.5" fill="#5b4466" stroke="none"/><path d="M27 42Q32 47 37 42" fill="none"/><path d="M32 2V7M54 10L50 14M10 10L14 14" fill="none"/>',
 '🎈':'<path d="M32 6C14 6 12 34 32 46 52 34 50 6 32 6Z" fill="#ff8fa3"/><path d="M32 46L28 58" fill="none"/>'};
 const wrap=e=>`<g stroke="#5b4466" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${ART[e]}</g>`;
 const art=(e,s=48)=>!e?'':ART[e]?`<svg class="art" width="${s}" height="${s}" viewBox="0 0 64 64">${wrap(e)}</svg>`:e;
@@ -356,6 +372,7 @@ function avatar(h=160,bounce=true){
 function goMain(){
   speechSynthesis?.cancel();
   if(!S.character) return goCreate();
+  if(!S.storySeen&&!S.progress&&!S.dex.length&&!S.completed.length) return goStory();
   const prog=S.progress?`<button class="btn-ok" onclick="resumeEpisode()">▶ 이어서 탐험하기</button>`:'';
   app.innerHTML=`<div class="screen">
     <div class="col">${avatar(220)}
@@ -363,17 +380,24 @@ function goMain(){
       <button class="btn-ghost" onclick="goProfiles()">👫 친구 바꾸기</button></div>
     <div class="col">
       <h1>내 몸속 탐험대</h1>${prog}
-      <div class="organs">${CONTENT.organs.map(o=>{
-        const done=S.completed.includes(o.episode);
-        return `<div class="organ ${o.unlocked?(done?'':'open'):'locked'}" onclick="${o.unlocked?`startEpisode('${o.episode}')`:`say0('${o.name} 탐험은 곧 열려요!')`}">
-          ${art(o.unlocked?o.icon:'🔒',52)}${o.name}${done?' ⭐':''}</div>`}).join('')}</div>
+      <div class="organs">${CONTENT.organs.map((o,i)=>{
+        const done=S.completed.includes(o.episode), nx=CONTENT.organs.find(x=>!S.completed.includes(x.episode))===o;
+        return `<div class="organ ${o.unlocked?(nx?'open':''):'locked'}" onclick="${o.unlocked?`startEpisode('${o.episode}')`:`say0('${o.name} 탐험은 곧 열려요!')`}">
+          ${art(o.unlocked?o.icon:'🔒',52)}${i+1}장 ${o.name}${done?' ⭐':nx?' 👈':''}</div>`}).join('')}</div>
       <div class="row">
         <button class="btn-sub" onclick="goDex()">📖 탐험 도감</button>
+        <button class="btn-ghost" onclick="goStory()">🔮 이야기</button>
         <button class="btn-ghost" onclick="toggleSound()">${S.sound?'🔊':'🔇'}</button>
         <button class="btn-ghost" onclick="resetAll()">⚙️</button>
       </div>
     </div></div>`;
 }
+const STORY=[['doc','큰일 났어! 오늘 먹은 사과 간식이 몸속에서 사라졌어!'],['doc','몸속 나라 어딘가에 있을 거야. 탐험대원, 도와줄래?'],['orb','나는 영양구슬! 사과를 따라가면 길을 알려 줄게!'],['orb','줄어드는 캡슐을 타고 출발하자! 첫 번째 정거장은 입이야!']];
+function goStory(i=0){ const [w,tx]=STORY[i],last=i===STORY.length-1; speak(tx); sfx(500+i*100);
+  app.innerHTML=`<div class="screen"><div class="col"><div class="orbbig">${art(w,180)}</div><div style="font-size:26px;font-weight:800;color:#4a3b52">${w==='doc'?'꼬마 박사님':'영양구슬'}</div></div>
+    <div class="col"><p class="bubble" style="font-size:28px;flex:none">${tx}</p>
+    <button class="btn-ok" onclick="${last?"S.storySeen=true;save();startEpisode('ep_mouth_01')":'goStory('+(i+1)+')'}">${last?'🚀 탐험 출발!':'다음 ▶'}</button>
+    <button class="btn-ghost" onclick="S.storySeen=true;save();goMain()">건너뛰기</button></div></div>`; }
 function say0(t){ speak(t); sfx(300); }
 function toggleSound(){ S.sound=!S.sound; save(); goMain(); }
 function resetAll(){ if(confirm('보호자 확인: 이 친구의 기록과 캐릭터를 지울까요?')){ localStorage.removeItem(keyOf(P.cur)); if(P.list.length>1){ P.list=P.list.filter(x=>x!==P.cur); P.cur=P.list[0]; S=load(); save(); } else S=defaultState(); goMain(); } }
@@ -480,6 +504,7 @@ function travel(el,tx,ty,ms=1400){
     k<1?requestAnimationFrame(f):res(); })(t0); });
 }
 
+const SNACK={mouth:'🍎',stomach:'🥣',small:'orb',large:'🥣',heart:'orb',lung:'orb',brain:'orb',bone:'orb'};
 const THEME={
  mouth:{bg:'#ffd9d4',w1:'#f7a1a8',w2:'#e9808c',pc:'#fff',deco:'teeth'},stomach:{bg:'#ffe0e4',w1:'#ff9aa8',w2:'#e06b7e',pc:'#fff'},
  small:{bg:'#fff1cf',w1:'#ffcf7a',w2:'#f2b24f',pc:'#fff',deco:'villi'},large:{bg:'#f3e3cf',w1:'#d8b48a',w2:'#c49a6c',pc:'#8fd3ff',deco:'bumps'},
@@ -498,11 +523,14 @@ function worldSVG(T,W,H){
   return `<svg width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="${T.bg}"/>${p}<g class="wT"><path d="${wv(86,14,70)}" fill="${T.w2}"/><path d="${wv(66,12,90)}" fill="${T.w1}"/></g><g class="wB"><path d="${wv(H-86,14,80,1)}" fill="${T.w2}"/><path d="${wv(H-66,12,60,1)}" fill="${T.w1}"/></g>${d}</svg>`;
 }
 const STEPS={
+  talk(st,stage){ let i=0;
+    stage.innerHTML=`<div class="col"><div class="orbbig">${art(st.who==='doc'?'doc':'orb',170)}</div><div style="font-size:22px;font-weight:800;color:#4a3b52">👆 눌러서 계속</div></div>`;
+    stage.onclick=()=>{ if(++i<st.lines.length){ say(st.lines[i]); sfx(500+i*100); } else { stage.onclick=null; sfx(800); showNext(); } }; },
   /* 몸속 탐험 장면: 캡슐을 타고 이동 → 발견한 것을 눌러 살펴보기 */
   scene(st,stage){
     const T=THEME[st.theme],W=st.W,H=400,N=st.stops.length; let ci=0,k=0,busy=true,phase='',cx=110;
     document.querySelector('.ep').classList.add('inbody'); stage.style.padding='0';
-    stage.innerHTML=`<div class="cam" id="cam"><div class="world" id="world" style="width:${W}px;height:${H}px">${worldSVG(T,W,H)}${st.stops.map((s,i)=>`<div class="obj" id="o${i}" style="left:${s.x-60}px;top:${s.y-70}px"><div class="oi">${art(s.ic,110)}</div><br><span class="olbl">${s.t}</span></div>`).join('')}<div id="rider"><div class="cap"><div class="glass"></div>${avatar(100,false)}</div></div></div><div class="shrink">슝~! 몸이 작아져요!</div></div><div class="found" id="found"></div>`;
+    stage.innerHTML=`<div class="cam" id="cam"><div class="world" id="world" style="width:${W}px;height:${H}px">${worldSVG(T,W,H)}${st.stops.map((s,i)=>`<div class="obj" id="o${i}" style="left:${s.x-60}px;top:${s.y-70}px"><div class="oi">${art(s.ic,110)}</div><br><span class="olbl">${s.t}</span></div>`).join('')}<div id="rider"><div class="snack">${art(SNACK[st.theme],50)}</div><div class="cap"><div class="glass"></div>${avatar(100,false)}</div></div></div><div class="shrink">슝~! 몸이 작아져요!</div></div><div class="found" id="found"></div>`;
     const cam=document.getElementById('cam'),world=document.getElementById('world'),rider=document.getElementById('rider');
     const kk=(cam.clientHeight/H)||1, vw=cam.clientWidth/kk;
     const camTo=x=>{ world.style.transform=`scale(${kk}) translateX(${-Math.max(0,Math.min(W-vw,x-vw/2))}px)`; };
@@ -646,7 +674,7 @@ const STEPS={
     if(!S.dex.includes(ep.organ)) S.dex.push(ep.organ);
     S.progress=null; save(); sfx(1200,.4); react('happy');
     stage.innerHTML=`<div class="card dex-detail"><h2>🎉 탐험 완료!</h2>${st.summary.map(s=>{const c=Array.from(s)[0];return `<div>${art(c,28)} ${s.slice(c.length).trim()}</div>`}).join('')}
-      <p style="color:#e05a7a">📖 도감에 새 친구가 생겼어요: ${CONTENT.organs.find(o=>o.id===ep.organ).name}! 다른 몸속 탐험도 해 볼까?</p>
+      <p style="color:#e05a7a">📖 도감에 새 친구가 생겼어요: ${CONTENT.organs.find(o=>o.id===ep.organ).name}!</p><p style="color:#6a5acd;font-size:22px">🔮 ${ep.teaser||'다른 몸속 탐험도 해 볼까?'}</p>
       <div class="row"><button class="btn-sub" onclick="goDex('${ep.organ}')">📖 도감 보기</button>
       <button class="btn-ok" onclick="goMain()">🏠 처음으로</button></div></div>`;
     for(let i=0;i<20;i++){ const c=document.createElement('div'); c.className='flyin'; c.textContent=['⭐','🎈','✨'][i%3];
